@@ -1,0 +1,2625 @@
+
+<!DOCTYPE html>
+<html lang="fr" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>StudyFlow Pro — Emploi du Temps, Révisions & Tuteur IA</title>
+
+    <!-- Chargement non-bloquant de Tailwind CSS & KaTeX (amélioration en ligne, repli natif hors-ligne) -->
+    <script>
+        window.__sfOnlineAssets = { tailwind: false, katex: false };
+        (function loadOptionalCDNs() {
+            if (!navigator.onLine) return;
+            const tw = document.createElement('script');
+            tw.src = 'https://cdn.tailwindcss.com';
+            tw.async = true;
+            tw.onload = function() {
+                window.__sfOnlineAssets.tailwind = true;
+                if (window.tailwind) {
+                    window.tailwind.config = {
+                        darkMode: 'class',
+                        theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] } } }
+                    };
+                }
+            };
+            document.head.appendChild(tw);
+
+            const kxCss = document.createElement('link');
+            kxCss.rel = 'stylesheet';
+            kxCss.href = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css';
+            document.head.appendChild(kxCss);
+
+            const kxJs = document.createElement('script');
+            kxJs.src = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js';
+            kxJs.async = true;
+            kxJs.onload = function() {
+                const kxAuto = document.createElement('script');
+                kxAuto.src = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js';
+                kxAuto.async = true;
+                kxAuto.onload = function() {
+                    window.__sfOnlineAssets.katex = true;
+                    if (typeof window.rerenderMathMessages === 'function') window.rerenderMathMessages();
+                };
+                document.head.appendChild(kxAuto);
+            };
+            document.head.appendChild(kxJs);
+        })();
+    </script>
+
+    <!-- ==========================================================================
+         SYSTÈME DE DESIGN NATIF HORS-LIGNE (GARANTIT 100% DU RENDU SANS CONNEXION)
+         ========================================================================== -->
+    <style>
+        :root {
+            --bg: #f4f6fb;
+            --surface: #ffffff;
+            --surface-2: #eef2f9;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --border: rgba(148, 163, 184, 0.28);
+            --accent: #4f46e5;
+            --accent-hover: #4338ca;
+            --accent-soft: rgba(79, 70, 229, 0.11);
+            --success: #059669;
+            --warning: #d97706;
+            --danger: #e11d48;
+            --radius: 16px;
+            --radius-sm: 11px;
+            --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+            --shadow-lg: 0 18px 42px rgba(15, 23, 42, 0.18);
+        }
+
+        html.dark {
+            --bg: #070b14;
+            --surface: #111827;
+            --surface-2: #1e293b;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: rgba(71, 85, 105, 0.45);
+            --accent: #6366f1;
+            --accent-hover: #818cf8;
+            --accent-soft: rgba(99, 102, 241, 0.16);
+            --shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
+            --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.55);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            min-width: 0;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            max-width: 100vw;
+            overflow-x: clip;
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.45;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Écran de chargement animé (Splash Screen) */
+        #sf-splash {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: linear-gradient(145deg, #0f172a 0%, #1e1b4b 55%, #312e81 100%);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            padding: 1.5rem;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+        #sf-splash.hidden-splash {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .sf-splash-logo {
+            position: relative;
+            width: 82px;
+            height: 82px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .sf-splash-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 9999px;
+            border: 3px solid rgba(255, 255, 255, 0.16);
+            border-top-color: #818cf8;
+            border-right-color: #38bdf8;
+            animation: sfSpin 1.1s linear infinite;
+        }
+        .sf-splash-badge {
+            width: 60px;
+            height: 60px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 26px rgba(99, 102, 241, 0.45);
+            animation: sfPulse 1.6s ease-in-out infinite;
+        }
+        .sf-splash-bar {
+            width: min(210px, 68vw);
+            height: 5px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.16);
+            overflow: hidden;
+        }
+        .sf-splash-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, #818cf8, #38bdf8);
+            transition: width 0.35s ease;
+        }
+        @keyframes sfSpin { to { transform: rotate(360deg); } }
+        @keyframes sfPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+        /* En-tête compact & collant (zéro badge En ligne, zéro débordement) */
+        .sf-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: color-mix(in srgb, var(--surface) 90%, transparent);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+        }
+        .sf-wrap {
+            width: 100%;
+            max-width: 1220px;
+            margin: 0 auto;
+            padding-inline: 0.875rem;
+        }
+        .sf-header-inner {
+            height: 62px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+        .sf-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            min-width: 0;
+        }
+        .sf-brand-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+        .sf-brand-title {
+            margin: 0;
+            font-size: 1.08rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--accent);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .sf-brand-sub {
+            margin: 0;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .sf-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            flex-shrink: 0;
+        }
+        .sf-icon-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--text);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+        .sf-icon-btn:active { transform: scale(0.94); }
+
+        /* Avatar circulaire initiale uniquement (pas de photo) */
+        .sf-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 9999px;
+            border: 2px solid rgba(255, 255, 255, 0.85);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 0.95rem;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            user-select: none;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.18);
+            transition: transform 0.15s ease;
+        }
+        .sf-avatar:active { transform: scale(0.94); }
+
+        /* Navigation horizontale scrollable propre (zéro rognage latéral) */
+        .sf-nav-row {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        @media (min-width: 1024px) {
+            .sf-nav-row {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+            }
+        }
+        .sf-tabs {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.35rem 0.6rem;
+            scroll-padding-inline: 0.6rem;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+        .sf-tabs::-webkit-scrollbar { display: none; }
+        .sf-tab {
+            border: 0;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 0.5rem 0.8rem;
+            border-radius: 11px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            transition: all 0.18s ease;
+        }
+        .sf-tab.active {
+            background: var(--surface);
+            color: var(--accent);
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+        }
+        .sf-pill-count {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.1rem 0.42rem;
+            border-radius: 9999px;
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        /* Barre KPI compacte (grille minmax(0,1fr) anti-débordement) */
+        .sf-kpi-bar {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.5rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 0.6rem 0.75rem;
+            box-shadow: var(--shadow);
+        }
+        .sf-kpi-item {
+            min-width: 0;
+        }
+        .sf-kpi-item + .sf-kpi-item {
+            border-left: 1px solid var(--border);
+            padding-left: 0.55rem;
+        }
+        .sf-kpi-label {
+            margin: 0;
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .sf-kpi-val {
+            margin: 0.1rem 0 0;
+            font-size: 0.84rem;
+            font-weight: 800;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Cartes, boutons, formulaires & grilles génériques */
+        .sf-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1rem;
+            box-shadow: var(--shadow);
+            max-width: 100%;
+        }
+        .sf-section-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.65rem;
+            margin-bottom: 0.9rem;
+        }
+        .sf-h2 {
+            margin: 0;
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: -0.015em;
+        }
+        .sf-muted {
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            margin: 0.15rem 0 0;
+        }
+        .sf-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            border: 1px solid transparent;
+            border-radius: var(--radius-sm);
+            padding: 0.55rem 0.9rem;
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.15s ease, transform 0.12s ease;
+        }
+        .sf-btn:active { transform: scale(0.97); }
+        .sf-btn-primary { background: var(--accent); color: #ffffff; }
+        .sf-btn-primary:hover { background: var(--accent-hover); }
+        .sf-btn-secondary { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+        .sf-btn-danger { background: rgba(225, 29, 72, 0.12); color: var(--danger); }
+        .sf-btn-success { background: rgba(5, 150, 105, 0.14); color: var(--success); }
+        .sf-btn-sm { padding: 0.36rem 0.65rem; font-size: 0.75rem; border-radius: 9px; }
+
+        .sf-input, .sf-select, .sf-textarea {
+            width: 100%;
+            max-width: 100%;
+            padding: 0.58rem 0.78rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.86rem;
+            outline: none;
+        }
+        .sf-input:focus, .sf-select:focus, .sf-textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+        .sf-label {
+            display: block;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 0.3rem;
+        }
+
+        .sf-grid-2 {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 0.85rem;
+        }
+        @media (min-width: 768px) {
+            .sf-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        .sf-grid-3 {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 0.85rem;
+        }
+        @media (min-width: 640px) {
+            .sf-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (min-width: 1024px) {
+            .sf-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        .sf-grid-days {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 0.85rem;
+        }
+        @media (min-width: 640px) {
+            .sf-grid-days { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (min-width: 1024px) {
+            .sf-grid-days { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        }
+
+        /* Créneaux emploi du temps */
+        .sf-slot-card {
+            border-radius: 12px;
+            padding: 0.65rem 0.75rem;
+            border-left: 4px solid var(--accent);
+            background: var(--surface-2);
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+        .sf-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.14rem 0.48rem;
+            border-radius: 9999px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        /* Barre de progression */
+        .sf-progress-track {
+            width: 100%;
+            height: 8px;
+            border-radius: 9999px;
+            background: var(--surface-2);
+            overflow: hidden;
+        }
+        .sf-progress-fill {
+            height: 100%;
+            border-radius: 9999px;
+            background: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        /* Tuteur IA & Bulles de discussion */
+        .sf-chat-box {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            max-height: 410px;
+            overflow-y: auto;
+            padding: 0.75rem;
+            border-radius: 14px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+        }
+        .sf-msg {
+            max-width: 90%;
+            padding: 0.72rem 0.9rem;
+            border-radius: 14px;
+            font-size: 0.86rem;
+            word-wrap: break-word;
+            overflow-wrap: anywhere;
+        }
+        .sf-msg-user {
+            align-self: flex-end;
+            background: var(--accent);
+            color: #ffffff;
+            border-bottom-right-radius: 4px;
+        }
+        .sf-msg-ai {
+            align-self: flex-start;
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 4px;
+        }
+        .sf-math-frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 0.2rem;
+            font-size: 0.88em;
+            line-height: 1.1;
+        }
+        .sf-math-frac > span:first-child {
+            border-bottom: 1px solid currentColor;
+            padding: 0 0.25rem;
+        }
+        .sf-math-frac > span:last-child {
+            padding: 0 0.25rem;
+        }
+
+        /* Modales & Popups */
+        .sf-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            background: rgba(2, 6, 23, 0.62);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.9rem;
+            overflow-y: auto;
+        }
+        .sf-modal-card {
+            width: 100%;
+            max-width: 480px;
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 1.2rem;
+            box-shadow: var(--shadow-lg);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .hidden { display: none !important; }
+
+        /* Popup bas d'écran : Pas de connexion internet (auto-masquage) */
+        #sf-offline-toast {
+            position: fixed;
+            left: 50%;
+            bottom: 1rem;
+            transform: translate(-50%, 150%);
+            z-index: 100;
+            width: min(92vw, 25rem);
+            padding: 0.78rem 1rem;
+            border-radius: 14px;
+            background: #0f172a;
+            color: #f8fafc;
+            border: 1px solid rgba(245, 158, 11, 0.55);
+            box-shadow: 0 14px 32px rgba(2, 6, 23, 0.42);
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            font-size: 0.84rem;
+            font-weight: 600;
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+        }
+        #sf-offline-toast.visible {
+            transform: translate(-50%, 0);
+            opacity: 1;
+        }
+        .sf-status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 9999px;
+            background: #f59e0b;
+            flex-shrink: 0;
+        }
+
+        /* Bannière d'alarme / rappel actif */
+        #sf-alarm-banner {
+            position: fixed;
+            top: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 85;
+            width: min(94vw, 28rem);
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: #ffffff;
+            border-radius: 16px;
+            padding: 0.85rem 1rem;
+            box-shadow: 0 16px 36px rgba(79, 70, 229, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        /* Graphique barres 7 jours */
+        .sf-chart-bars {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            align-items: end;
+            gap: 0.45rem;
+            height: 145px;
+            padding-top: 1rem;
+        }
+        .sf-bar-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.35rem;
+            height: 100%;
+            justify-content: flex-end;
+        }
+        .sf-bar-fill {
+            width: 100%;
+            max-width: 28px;
+            border-radius: 8px 8px 4px 4px;
+            background: linear-gradient(180deg, #6366f1, #4f46e5);
+            min-height: 6px;
+            transition: height 0.35s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ======================================================================
+         ÉCRAN DE CHARGEMENT ANIMÉ (SPLASH SCREEN)
+         ====================================================================== -->
+    <div id="sf-splash" role="status" aria-label="Chargement de StudyFlow Pro">
+        <div class="sf-splash-logo">
+            <div class="sf-splash-ring"></div>
+            <div class="sf-splash-badge">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                    <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                </svg>
+            </div>
+        </div>
+        <div style="text-align:center;">
+            <div style="font-size:1.25rem;font-weight:800;letter-spacing:-0.02em;">StudyFlow </div>
+            <div style="font-size:0.78rem;opacity:0.8;margin-top:0.15rem;">Emploi du temps • Révisions • Tuteur IA</div>
+        </div>
+        <div class="sf-splash-bar">
+            <div id="sf-splash-fill" class="sf-splash-fill"></div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         POPUP HORS-LIGNE EN BAS D'ÉCRAN (AUTO-MASQUAGE) & BANNIÈRE RAPPEL
+         ====================================================================== -->
+    <div id="sf-offline-toast" role="status" aria-live="polite">
+        <span id="sf-offline-dot" class="sf-status-dot"></span>
+        <span id="sf-offline-text">Pas de connexion internet — Mode hors-ligne actif</span>
+    </div>
+
+    <div id="sf-alarm-banner" class="hidden" role="alert">
+        <div style="min-width:0;">
+            <div style="font-size:0.72rem;opacity:0.85;font-weight:700;">RAPPEL DE RÉVISION</div>
+            <div id="sf-alarm-title" style="font-size:0.9rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Mathématiques</div>
+        </div>
+        <button onclick="dismissAlarmBanner()" class="sf-btn sf-btn-sm" style="background:#ffffff;color:#4f46e5;">OK</button>
+    </div>
+
+    <!-- ======================================================================
+         EN-TÊTE PRINCIPAL (SANS BADGE EN LIGNE + AVATAR ROND INITIALE)
+         ====================================================================== -->
+    <header class="sf-header">
+        <div class="sf-wrap sf-header-inner">
+            <div class="sf-brand">
+                <div class="sf-brand-icon" aria-hidden="true">SF</div>
+                <div style="min-width:0;">
+                    <h1 class="sf-brand-title">StudyFlow</h1>
+                    <p id="sf-mode-subtitle" class="sf-brand-sub">Espace personnel</p>
+                </div>
+            </div>
+
+            <div class="sf-header-actions">
+                <button onclick="testAlarmSound()" class="sf-icon-btn" title="Tester le son d'alarme" aria-label="Tester le son">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                </button>
+                <button onclick="openModal('modal-apk')" class="sf-icon-btn" title="Rappels & Notifications APK" aria-label="Rappels et notifications APK">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                </button>
+                <button onclick="toggleTheme()" class="sf-icon-btn" title="Thème clair / sombre" aria-label="Changer le thème">
+                    <span id="sf-theme-glyph" style="font-size:0.95rem;">🌙</span>
+                </button>
+                <!-- Avatar circulaire affichant uniquement la première lettre du nom -->
+                <button id="sf-avatar-btn" onclick="openProfileModal()" class="sf-avatar" title="Profil & Synchronisation" aria-label="Profil utilisateur">A</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ======================================================================
+         CONTENU PRINCIPAL
+         ====================================================================== -->
+    <main class="sf-wrap" style="flex:1;padding-block:1rem 2.5rem;">
+
+        <!-- Barre d'onglets scrollable + Résumé KPI -->
+        <div class="sf-nav-row">
+            <nav class="sf-tabs" aria-label="Sections principales">
+                <button class="sf-tab active" data-tab="timetable" onclick="switchTab('timetable')">Emploi du temps</button>
+                <button class="sf-tab" data-tab="revisions" onclick="switchTab('revisions')">Révisions <span id="pill-revisions" class="sf-pill-count">0</span></button>
+                <button class="sf-tab" data-tab="exams" onclick="switchTab('exams')">Examens <span id="pill-exams" class="sf-pill-count">0</span></button>
+                <button class="sf-tab" data-tab="subjects" onclick="switchTab('subjects')">Matières & Notes</button>
+                <button class="sf-tab" data-tab="stats" onclick="switchTab('stats')">Statistiques</button>
+                <button class="sf-tab" data-tab="ai" onclick="switchTab('ai')">Tuteur IA & Traducteur</button>
+            </nav>
+
+            <div class="sf-kpi-bar">
+                <div class="sf-kpi-item">
+                    <p class="sf-kpi-label">Série</p>
+                    <p id="kpi-streak" class="sf-kpi-val">0 jour</p>
+                </div>
+                <div class="sf-kpi-item">
+                    <p class="sf-kpi-label">Moyenne gén.</p>
+                    <p id="kpi-average" class="sf-kpi-val" style="color:var(--accent);">-- / 20</p>
+                </div>
+                <div class="sf-kpi-item">
+                    <p class="sf-kpi-label">Prochain rappel</p>
+                    <p id="kpi-next-reminder" class="sf-kpi-val">Aucun</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================================================================
+             ONGLET 1 : EMPLOI DU TEMPS (SEMAINE A / B + RAPPELS PERSONNALISABLES)
+             ================================================================== -->
+        <section id="view-timetable" class="sf-view">
+            <div class="sf-section-head">
+                <div>
+                    <h2 class="sf-h2">Emploi du temps hebdomadaire</h2>
+                    <p class="sf-muted">Organise tes cours en alternance Semaine A / Semaine B</p>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;">
+                    <div style="display:inline-flex;background:var(--surface-2);padding:0.25rem;border-radius:11px;border:1px solid var(--border);">
+                        <button class="sf-btn sf-btn-sm week-btn" data-week="ALL" onclick="setWeekFilter('ALL')">Toutes</button>
+                        <button class="sf-btn sf-btn-sm week-btn" data-week="A" onclick="setWeekFilter('A')">Sem. A</button>
+                        <button class="sf-btn sf-btn-sm week-btn" data-week="B" onclick="setWeekFilter('B')">Sem. B</button>
+                    </div>
+                    <select id="day-filter" class="sf-select" style="width:auto;padding-block:0.42rem;" onchange="renderTimetable()">
+                        <option value="ALL">Toute la semaine</option>
+                        <option value="Lundi">Lundi</option>
+                        <option value="Mardi">Mardi</option>
+                        <option value="Mercredi">Mercredi</option>
+                        <option value="Jeudi">Jeudi</option>
+                        <option value="Vendredi">Vendredi</option>
+                        <option value="Samedi">Samedi</option>
+                        <option value="Dimanche">Dimanche</option>
+                    </select>
+                    <button class="sf-btn sf-btn-primary" onclick="openSlotModal()">+ Ajouter un cours</button>
+                </div>
+            </div>
+
+            <div id="timetable-grid" class="sf-grid-days"></div>
+        </section>
+
+        <!-- ==================================================================
+             ONGLET 2 : RÉVISIONS, RÉPÉTITION ESPACÉE & MINUTEUR POMODORO
+             ================================================================== -->
+        <section id="view-revisions" class="sf-view hidden">
+            <div class="sf-grid-2" style="align-items:start;">
+                <!-- Liste des chapitres à réviser -->
+                <div class="sf-card">
+                    <div class="sf-section-head">
+                        <div>
+                            <h2 class="sf-h2">Planificateur de révisions</h2>
+                            <p class="sf-muted">Répétition espacée automatique (J+1, J+3, J+7, J+14, J+30)</p>
+                        </div>
+                        <button class="sf-btn sf-btn-primary" onclick="openRevisionModal()">+ Révision</button>
+                    </div>
+                    <div id="revisions-list" style="display:flex;flex-direction:column;gap:0.65rem;"></div>
+                </div>
+
+                <!-- Minuteur Pomodoro intégré -->
+                <div class="sf-card" style="text-align:center;">
+                    <h2 class="sf-h2">Minuteur Pomodoro</h2>
+                    <p class="sf-muted">Session de concentration reliée à tes révisions</p>
+
+                    <div style="display:flex;justify-content:center;gap:0.4rem;margin-top:0.85rem;">
+                        <button class="sf-btn sf-btn-secondary sf-btn-sm" onclick="setPomodoroMode(25)">Focus 25m</button>
+                        <button class="sf-btn sf-btn-secondary sf-btn-sm" onclick="setPomodoroMode(5)">Pause 5m</button>
+                        <button class="sf-btn sf-btn-secondary sf-btn-sm" onclick="setPomodoroMode(15)">Longue 15m</button>
+                    </div>
+
+                    <div style="margin:1.25rem auto;width:172px;height:172px;border-radius:9999px;border:8px solid var(--accent-soft);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;">
+                        <div id="pomo-display" style="font-size:2.1rem;font-weight:800;font-variant-numeric:tabular-nums;">25:00</div>
+                        <div id="pomo-state-label" style="font-size:0.74rem;color:var(--text-muted);font-weight:600;">Prêt</div>
+                    </div>
+
+                    <div style="margin-bottom:0.85rem;text-align:left;">
+                        <label class="sf-label" for="pomo-subject-select">Matière travaillée</label>
+                        <select id="pomo-subject-select" class="sf-select"></select>
+                    </div>
+
+                    <div style="display:flex;justify-content:center;gap:0.5rem;">
+                        <button id="pomo-toggle-btn" class="sf-btn sf-btn-primary" onclick="togglePomodoro()">Démarrer</button>
+                        <button class="sf-btn sf-btn-secondary" onclick="resetPomodoro()">Réinitialiser</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================================================================
+             ONGLET 3 : EXAMENS & COMPTE À REBOURS + GÉNÉRATION PLANNING
+             ================================================================== -->
+        <section id="view-exams" class="sf-view hidden">
+            <div class="sf-section-head">
+                <div>
+                    <h2 class="sf-h2">Examens & Compte à rebours</h2>
+                    <p class="sf-muted">Suis les jours restants et génère un planning automatique de révision</p>
+                </div>
+                <button class="sf-btn sf-btn-primary" onclick="openExamModal()">+ Ajouter un examen</button>
+            </div>
+            <div id="exams-grid" class="sf-grid-3"></div>
+        </section>
+
+        <!-- ==================================================================
+             ONGLET 4 : MATIÈRES, COEFFICIENTS & MOYENNE PONDÉRÉE
+             ================================================================== -->
+        <section id="view-subjects" class="sf-view hidden">
+            <div class="sf-section-head">
+                <div>
+                    <h2 class="sf-h2">Matières, Coefficients & Notes</h2>
+                    <p class="sf-muted">Priorise automatiquement les matières à fort coefficient</p>
+                </div>
+                <button class="sf-btn sf-btn-primary" onclick="openSubjectModal()">+ Nouvelle matière</button>
+            </div>
+            <div id="subjects-grid" class="sf-grid-3"></div>
+        </section>
+
+        <!-- ==================================================================
+             ONGLET 5 : STATISTIQUES AVANCÉES
+             ================================================================== -->
+        <section id="view-stats" class="sf-view hidden">
+            <div class="sf-section-head">
+                <div>
+                    <h2 class="sf-h2">Statistiques avancées</h2>
+                    <p class="sf-muted">Analyse de ton temps d'étude, régularité et progression par matière</p>
+                </div>
+                <button class="sf-btn sf-btn-secondary" onclick="logQuickStudySession()">+ Enregistrer 30 min d'étude</button>
+            </div>
+
+            <div class="sf-grid-3" style="margin-bottom:0.9rem;">
+                <div class="sf-card">
+                    <p class="sf-muted">Temps total révisé</p>
+                    <p id="stat-total-hours" style="font-size:1.55rem;font-weight:800;margin:0.25rem 0 0;">0 h 00</p>
+                </div>
+                <div class="sf-card">
+                    <p class="sf-muted">Série consécutive</p>
+                    <p id="stat-streak-days" style="font-size:1.55rem;font-weight:800;margin:0.25rem 0 0;color:var(--warning);">0 jour</p>
+                </div>
+                <div class="sf-card">
+                    <p class="sf-muted">Chapitres maîtrisés</p>
+                    <p id="stat-completion" style="font-size:1.55rem;font-weight:800;margin:0.25rem 0 0;color:var(--success);">0 %</p>
+                </div>
+            </div>
+
+            <div class="sf-grid-2">
+                <div class="sf-card">
+                    <h3 style="margin:0 0 0.25rem;font-size:0.98rem;font-weight:800;">Activité sur les 7 derniers jours</h3>
+                    <p class="sf-muted">Minutes de révision quotidiennes</p>
+                    <div id="stats-7days-chart" class="sf-chart-bars"></div>
+                </div>
+                <div class="sf-card">
+                    <h3 style="margin:0 0 0.25rem;font-size:0.98rem;font-weight:800;">Répartition par matière</h3>
+                    <p class="sf-muted">Temps cumulé et priorité coefficient</p>
+                    <div id="stats-subjects-breakdown" style="display:flex;flex-direction:column;gap:0.65rem;margin-top:0.85rem;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================================================================
+             ONGLET 6 : TRADUCTEUR (HORS-LIGNE EN + API) & TUTEUR IA
+             ================================================================== -->
+        <section id="view-ai" class="sf-view hidden">
+            <div class="sf-grid-2" style="align-items:start;">
+
+                <!-- Traducteur Bilingue (Dictionnaire hors-ligne Anglais + API en ligne) -->
+                <div class="sf-card">
+                    <div class="sf-section-head">
+                        <div>
+                            <h2 class="sf-h2">Traducteur Scolaire</h2>
+                            <p class="sf-muted">Anglais 100% hors-ligne + API en ligne pour les autres langues</p>
+                        </div>
+                        <span id="trans-mode-badge" class="sf-badge">FR ↔ EN Hors-ligne</span>
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:0.4rem;align-items:center;margin-bottom:0.65rem;">
+                        <select id="trans-from" class="sf-select" onchange="updateTranslatorBadge()">
+                            <option value="fr">Français</option>
+                            <option value="en">Anglais (Hors-ligne)</option>
+                            <option value="es">Espagnol (API)</option>
+                            <option value="de">Allemand (API)</option>
+                        </select>
+                        <button class="sf-icon-btn" onclick="swapTranslatorLangs()" title="Inverser les langues">⇄</button>
+                        <select id="trans-to" class="sf-select" onchange="updateTranslatorBadge()">
+                            <option value="en">Anglais (Hors-ligne)</option>
+                            <option value="fr">Français</option>
+                            <option value="es">Espagnol (API)</option>
+                            <option value="de">Allemand (API)</option>
+                        </select>
+                    </div>
+
+                    <textarea id="trans-input" class="sf-textarea" rows="3" placeholder="Ex: théorème, équation du second degré, dérivée, photosynthesis, dissertation..."></textarea>
+
+                    <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.6rem;">
+                        <button class="sf-btn sf-btn-primary" onclick="runTranslation()">Traduire</button>
+                        <button class="sf-btn sf-btn-secondary" onclick="document.getElementById('trans-input').value='';document.getElementById('trans-output').textContent='La traduction apparaîtra ici.';">Effacer</button>
+                    </div>
+
+                    <div id="trans-output" style="margin-top:0.75rem;padding:0.78rem;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);font-size:0.88rem;min-height:66px;">
+                        La traduction apparaîtra ici.
+                    </div>
+                </div>
+
+                <!-- Tuteur IA (Mathématiques corrigées, édition question, annulation, historique) -->
+                <div class="sf-card">
+                    <div class="sf-section-head">
+                        <div>
+                            <h2 class="sf-h2">Tuteur IA & Aide aux Devoirs</h2>
+                            <p class="sf-muted">Formules mathématiques formatées, question modifiable & historique</p>
+                        </div>
+                        <div style="display:flex;gap:0.35rem;">
+                            <button class="sf-btn sf-btn-secondary sf-btn-sm" onclick="startNewChatSession()">+ Nouveau</button>
+                            <button class="sf-btn sf-btn-secondary sf-btn-sm" onclick="toggleChatHistoryDrawer()">Historique</button>
+                        </div>
+                    </div>
+
+                    <!-- Sélecteur d'historique des conversations -->
+                    <div id="ai-history-panel" class="hidden" style="margin-bottom:0.75rem;padding:0.65rem;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);">
+                        <div style="font-size:0.75rem;font-weight:700;margin-bottom:0.4rem;">Conversations précédentes</div>
+                        <div id="ai-sessions-list" style="display:flex;flex-direction:column;gap:0.35rem;max-height:140px;overflow-y:auto;"></div>
+                    </div>
+
+                    <div id="ai-chat-messages" class="sf-chat-box"></div>
+
+                    <form onsubmit="handleAiSubmit(event)" style="margin-top:0.75rem;display:flex;flex-direction:column;gap:0.5rem;">
+                        <textarea id="ai-prompt-input" class="sf-textarea" rows="2" placeholder="Pose ta question (ex: Résoudre 2x^2 - 5x + 2 = 0, dérivée de ln(x), méthode dissertation...)"></textarea>
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
+                            <span id="ai-edit-indicator" style="font-size:0.72rem;color:var(--accent);font-weight:700;"></span>
+                            <div style="display:flex;gap:0.4rem;">
+                                <button type="button" id="ai-cancel-btn" class="sf-btn sf-btn-danger sf-btn-sm hidden" onclick="cancelAiGeneration()">Annuler l'envoi</button>
+                                <button type="submit" id="ai-send-btn" class="sf-btn sf-btn-primary sf-btn-sm">Envoyer</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ======================================================================
+         MODALES : PROFIL & SUPABASE, COURS, RÉVISION, EXAMEN, MATIÈRE, APK
+         ====================================================================== -->
+
+    <!-- Modale Profil Utilisateur (Initiale ronde) & Synchronisation Supabase -->
+    <div id="modal-profile" class="sf-modal-backdrop hidden" onclick="if(event.target===this)closeModal('modal-profile')">
+        <div class="sf-modal-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.9rem;">
+                <h3 style="margin:0;font-size:1.05rem;font-weight:800;">Profil & Synchronisation Potes</h3>
+                <button class="sf-icon-btn" onclick="closeModal('modal-profile')">✕</button>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:0.75rem;padding:0.75rem;border-radius:14px;background:var(--surface-2);margin-bottom:0.85rem;">
+                <div id="modal-avatar-preview" class="sf-avatar" style="width:46px;height:46px;font-size:1.2rem;">A</div>
+                <div style="min-width:0;flex:1;">
+                    <label class="sf-label" for="prof-name-input">Ton prénom / pseudo (1re lettre affichée)</label>
+                    <div style="display:flex;gap:0.4rem;">
+                        <input id="prof-name-input" class="sf-input" type="text" maxlength="24" placeholder="Ex: Kévin">
+                        <button class="sf-btn sf-btn-primary sf-btn-sm" onclick="saveProfileSettings()">OK</button>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:0.65rem;margin-bottom:0.9rem;">
+                <div>
+                    <label class="sf-label" for="prof-group-code">Code groupe partagé (optionnel entre potes)</label>
+                    <input id="prof-group-code" class="sf-input" type="text" placeholder="Ex: classe-tle-s1">
+                </div>
+                <div>
+                    <label class="sf-label" for="prof-sb-url">URL Projet Supabase (Local-First)</label>
+                    <input id="prof-sb-url" class="sf-input" type="url" placeholder="https://xyzcompany.supabase.co">
+                </div>
+                <div>
+                    <label class="sf-label" for="prof-sb-key">Clé Anon Supabase</label>
+                    <input id="prof-sb-key" class="sf-input" type="password" placeholder="eyJhbGciOi...">
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
+                    <button class="sf-btn sf-btn-primary sf-btn-sm" onclick="saveSupabaseSettings()">Enregistrer Supabase</button>
+                    <button class="sf-btn sf-btn-success sf-btn-sm" onclick="syncSupabaseQueue()">Synchroniser (<span id="sync-queue-count">0</span>)</button>
+                </div>
+            </div>
+
+            <div style="border-top:1px solid var(--border);padding-top:0.8rem;display:flex;flex-wrap:wrap;gap:0.45rem;">
+                <button class="sf-btn sf-btn-secondary sf-btn-sm" onclick="exportBackupJSON()">Exporter JSON</button>
+                <label class="sf-btn sf-btn-secondary sf-btn-sm" style="cursor:pointer;">
+                    Importer JSON
+                    <input type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)">
+                </label>
+                <button class="sf-btn sf-btn-secondary sf-btn-sm" onclick="appendDemoExamples()">+ Ajouter exemples</button>
+                <button class="sf-btn sf-btn-danger sf-btn-sm" onclick="resetAllUserData()">Tout réinitialiser</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Ajout / Édition Cours Emploi du Temps -->
+    <div id="modal-slot" class="sf-modal-backdrop hidden" onclick="if(event.target===this)closeModal('modal-slot')">
+        <div class="sf-modal-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.85rem;">
+                <h3 id="modal-slot-title" style="margin:0;font-size:1.05rem;font-weight:800;">Ajouter un cours</h3>
+                <button class="sf-icon-btn" onclick="closeModal('modal-slot')">✕</button>
+            </div>
+            <form onsubmit="saveSlotForm(event)" style="display:flex;flex-direction:column;gap:0.65rem;">
+                <input type="hidden" id="slot-id">
+                <div class="sf-grid-2">
+                    <div>
+                        <label class="sf-label" for="slot-day">Jour</label>
+                        <select id="slot-day" class="sf-select">
+                            <option>Lundi</option><option>Mardi</option><option>Mercredi</option>
+                            <option>Jeudi</option><option>Vendredi</option><option>Samedi</option><option>Dimanche</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="sf-label" for="slot-week">Alternance</label>
+                        <select id="slot-week" class="sf-select">
+                            <option value="ALL">Toutes les semaines</option>
+                            <option value="A">Semaine A uniquement</option>
+                            <option value="B">Semaine B uniquement</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="sf-label" for="slot-subject">Matière</label>
+                    <select id="slot-subject" class="sf-select" required></select>
+                </div>
+                <div class="sf-grid-2">
+                    <div>
+                        <label class="sf-label" for="slot-start">Début</label>
+                        <input id="slot-start" type="time" class="sf-input" value="08:00" required>
+                    </div>
+                    <div>
+                        <label class="sf-label" for="slot-end">Fin</label>
+                        <input id="slot-end" type="time" class="sf-input" value="10:00" required>
+                    </div>
+                </div>
+                <div class="sf-grid-2">
+                    <div>
+                        <label class="sf-label" for="slot-room">Salle</label>
+                        <input id="slot-room" type="text" class="sf-input" placeholder="Ex: Salle 204">
+                    </div>
+                    <div>
+                        <label class="sf-label" for="slot-note">Note / Chapitre</label>
+                        <input id="slot-note" type="text" class="sf-input" placeholder="Ex: TD Analyse">
+                    </div>
+                </div>
+                <div style="display:flex;justify-content:flex-end;gap:0.45rem;margin-top:0.35rem;">
+                    <button type="button" class="sf-btn sf-btn-secondary" onclick="closeModal('modal-slot')">Annuler</button>
+                    <button type="submit" class="sf-btn sf-btn-primary">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modale Ajout / Édition Révision & Rappel -->
+    <div id="modal-revision" class="sf-modal-backdrop hidden" onclick="if(event.target===this)closeModal('modal-revision')">
+        <div class="sf-modal-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.85rem;">
+                <h3 style="margin:0;font-size:1.05rem;font-weight:800;">Planifier une révision</h3>
+                <button class="sf-icon-btn" onclick="closeModal('modal-revision')">✕</button>
+            </div>
+            <form onsubmit="saveRevisionForm(event)" style="display:flex;flex-direction:column;gap:0.65rem;">
+                <div>
+                    <label class="sf-label" for="rev-subject">Matière</label>
+                    <select id="rev-subject" class="sf-select" required></select>
+                </div>
+                <div>
+                    <label class="sf-label" for="rev-topic">Chapitre / Objectif</label>
+                    <input id="rev-topic" type="text" class="sf-input" placeholder="Ex: Intégrales et primitives" required>
+                </div>
+                <div class="sf-grid-2">
+                    <div>
+                        <label class="sf-label" for="rev-date">Date prévue</label>
+                        <input id="rev-date" type="date" class="sf-input" required>
+                    </div>
+                    <div>
+                        <label class="sf-label" for="rev-time">Heure du rappel</label>
+                        <input id="rev-time" type="time" class="sf-input" value="17:30" required>
+                    </div>
+                </div>
+                <div class="sf-grid-2">
+                    <div>
+                        <label class="sf-label" for="rev-offset">Déclenchement rappel</label>
+                        <select id="rev-offset" class="sf-select">
+                            <option value="0">À l'heure exacte</option>
+                            <option value="10">10 min avant</option>
+                            <option value="30">30 min avant</option>
+                            <option value="60">1 heure avant</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="sf-label" for="rev-priority">Priorité</label>
+                        <select id="rev-priority" class="sf-select">
+                            <option value="Haute">Haute</option>
+                            <option value="Moyenne" selected>Moyenne</option>
+                            <option value="Normale">Normale</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display:flex;justify-content:flex-end;gap:0.45rem;margin-top:0.35rem;">
+                    <button type="button" class="sf-btn sf-btn-secondary" onclick="closeModal('modal-revision')">Annuler</button>
+                    <button type="submit" class="sf-btn sf-btn-primary">Ajouter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modale Ajout Examen -->
+    <div id="modal-exam" class="sf-modal-backdrop hidden" onclick="if(event.target===this)closeModal('modal-exam')">
+        <div class="sf-modal-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.85rem;">
+                <h3 style="margin:0;font-size:1.05rem;font-weight:800;">Ajouter un examen</h3>
+                <button class="sf-icon-btn" onclick="closeModal('modal-exam')">✕</button>
+            </div>
+            <form onsubmit="saveExamForm(event)" style="display:flex;flex-direction:column;gap:0.65rem;">
+                <div>
+                    <label class="sf-label" for="exam-subject">Matière</label>
+                    <select id="exam-subject" class="sf-select" required></select>
+                </div>
+                <div>
+                    <label class="sf-label" for="exam-title">Intitulé de l'épreuve</label>
+                    <input id="exam-title" type="text" class="sf-input" placeholder="Ex: Bac Blanc / Devoir Surveillé n°2" required>
+                </div>
+                <div class="sf-grid-2">
+                    <div>
+                        <label class="sf-label" for="exam-date">Date</label>
+                        <input id="exam-date" type="date" class="sf-input" required>
+                    </div>
+                    <div>
+                        <label class="sf-label" for="exam-time">Heure</label>
+                        <input id="exam-time" type="time" class="sf-input" value="08:30" required>
+                    </div>
+                </div>
+                <div>
+                    <label class="sf-label" for="exam-chapters">Chapitres au programme (séparés par virgule)</label>
+                    <input id="exam-chapters" type="text" class="sf-input" placeholder="Suites, Limites, Continuité">
+                </div>
+                <div style="display:flex;justify-content:flex-end;gap:0.45rem;margin-top:0.35rem;">
+                    <button type="button" class="sf-btn sf-btn-secondary" onclick="closeModal('modal-exam')">Annuler</button>
+                    <button type="submit" class="sf-btn sf-btn-primary">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modale Ajout / Édition Matière -->
+    <div id="modal-subject" class="sf-modal-backdrop hidden" onclick="if(event.target===this)closeModal('modal-subject')">
+        <div class="sf-modal-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.85rem;">
+                <h3 style="margin:0;font-size:1.05rem;font-weight:800;">Configurer une matière</h3>
+                <button class="sf-icon-btn" onclick="closeModal('modal-subject')">✕</button>
+            </div>
+            <form onsubmit="saveSubjectForm(event)" style="display:flex;flex-direction:column;gap:0.65rem;">
+                <input type="hidden" id="sub-id">
+                <div class="sf-grid-2">
+                    <div>
+                        <label class="sf-label" for="sub-name">Nom de la matière</label>
+                        <input id="sub-name" type="text" class="sf-input" placeholder="Ex: Physique-Chimie" required>
+                    </div>
+                    <div>
+                        <label class="sf-label" for="sub-color">Couleur</label>
+                        <input id="sub-color" type="color" class="sf-input" value="#4f46e5" style="height:40px;padding:0.2rem;">
+                    </div>
+                </div>
+                <div class="sf-grid-2">
+                    <div>
+                        <label class="sf-label" for="sub-coeff">Coefficient</label>
+                        <input id="sub-coeff" type="number" step="0.5" min="0.5" max="20" class="sf-input" value="4" required>
+                    </div>
+                    <div>
+                        <label class="sf-label" for="sub-grade">Moyenne actuelle (/20)</label>
+                        <input id="sub-grade" type="number" step="0.25" min="0" max="20" class="sf-input" placeholder="Ex: 14.5">
+                    </div>
+                </div>
+                <div>
+                    <label class="sf-label" for="sub-teacher">Professeur / Salle par défaut</label>
+                    <input id="sub-teacher" type="text" class="sf-input" placeholder="Ex: M. Diallo • Labo 2">
+                </div>
+                <div style="display:flex;justify-content:flex-end;gap:0.45rem;margin-top:0.35rem;">
+                    <button type="button" class="sf-btn sf-btn-secondary" onclick="closeModal('modal-subject')">Annuler</button>
+                    <button type="submit" class="sf-btn sf-btn-primary">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modale Notifications & Packaging APK Capacitor -->
+    <div id="modal-apk" class="sf-modal-backdrop hidden" onclick="if(event.target===this)closeModal('modal-apk')">
+        <div class="sf-modal-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.85rem;">
+                <h3 style="margin:0;font-size:1.05rem;font-weight:800;">Rappels & Notifications Android APK</h3>
+                <button class="sf-icon-btn" onclick="closeModal('modal-apk')">✕</button>
+            </div>
+            <p class="sf-muted" style="margin-bottom:0.75rem;">
+                En navigateur, les rappels sonores et visuels fonctionnent tant que l'onglet est actif. Une fois compilée en <strong>APK via Capacitor</strong>, StudyFlow programme automatiquement les notifications natives Android même écran verrouillé.
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.85rem;">
+                <button class="sf-btn sf-btn-primary sf-btn-sm" onclick="requestNotifPermissions()">Autoriser notifications</button>
+                <button class="sf-btn sf-btn-secondary sf-btn-sm" onclick="testAlarmSound()">Tester mélodie Web Audio</button>
+                <button class="sf-btn sf-btn-success sf-btn-sm" onclick="scheduleCapacitorReminders()">Planifier rappels APK</button>
+            </div>
+            <label class="sf-label">Commandes Capacitor & AndroidManifest.xml (APK)</label>
+            <pre id="apk-code-block" style="margin:0;padding:0.7rem;border-radius:12px;background:#0f172a;color:#e2e8f0;font-size:0.72rem;overflow-x:auto;">npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/local-notifications
+npx cap init StudyFlow com.studyflow.app --web-dir=www
+npx cap add android && npx cap sync android
+// AndroidManifest.xml :
+// &lt;uses-permission android:name="android.permission.POST_NOTIFICATIONS"/&gt;
+// &lt;uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/&gt;</pre>
+            <div style="display:flex;justify-content:flex-end;margin-top:0.65rem;">
+                <button class="sf-btn sf-btn-secondary sf-btn-sm" onclick="copyApkSnippet()">Copier la configuration</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         LOGIQUE COMPLÈTE STUDYFLOW PRO (HORS-LIGNE, IA, TRADUCTEUR, SUPABASE, APK)
+         ====================================================================== -->
+    <script>
+        'use strict';
+
+        const STORAGE_KEY = 'studyflow_pro_state_v4';
+        const INIT_FLAG_KEY = 'sf_initialized_v4';
+        const DAYS_LIST = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+        const AVATAR_PALETTE = ['#4f46e5', '#0891b2', '#059669', '#d97706', '#db2777', '#7c3aed', '#dc2626', '#2563eb'];
+
+        /* Dictionnaire scolaire bilingue intégré (100% hors-ligne pour FR <-> EN) */
+        const OFFLINE_DICT_FR_EN = {
+            'mathématiques': 'mathematics', 'maths': 'math', 'algèbre': 'algebra', 'géométrie': 'geometry',
+            'analyse': 'calculus', 'fonction': 'function', 'dérivée': 'derivative', 'intégrale': 'integral',
+            'primitive': 'antiderivative', 'équation': 'equation', 'inéquation': 'inequality',
+            'équation du second degré': 'quadratic equation', 'discriminant': 'discriminant',
+            'suite numérique': 'numerical sequence', 'limite': 'limit', 'continuité': 'continuity',
+            'probabilités': 'probability', 'statistiques': 'statistics', 'vecteur': 'vector',
+            'matrice': 'matrix', 'théorème': 'theorem', 'démonstration': 'proof', 'hypothèse': 'hypothesis',
+            'physique': 'physics', 'chimie': 'chemistry', 'vitesse': 'velocity', 'accélération': 'acceleration',
+            'force': 'force', 'énergie cinétique': 'kinetic energy', 'énergie potentielle': 'potential energy',
+            'onde': 'wave', 'fréquence': 'frequency', 'longueur d’onde': 'wavelength', 'intensité': 'current',
+            'tension': 'voltage', 'résistance': 'resistance', 'molécule': 'molecule', 'atome': 'atom',
+            'réaction chimique': 'chemical reaction', 'solution aqueuse': 'aqueous solution',
+            'svt': 'biology and earth sciences', 'cellule': 'cell', 'adn': 'DNA', 'génétique': 'genetics',
+            'photosynthèse': 'photosynthesis', 'évolution': 'evolution', 'écosystème': 'ecosystem',
+            'histoire': 'history', 'géographie': 'geography', 'philosophie': 'philosophy',
+            'dissertation': 'essay', 'commentaire de texte': 'literary commentary', 'problématique': 'research question',
+            'introduction': 'introduction', 'développement': 'body paragraphs', 'conclusion': 'conclusion',
+            'emploi du temps': 'timetable', 'révision': 'revision', 'examen': 'exam', 'devoir surveillé': 'supervised test',
+            'coefficient': 'weight / coefficient', 'moyenne': 'grade point average', 'chapitre': 'chapter',
+            'fiche de révision': 'study flashcard', 'résumé': 'summary', 'exercice': 'exercise',
+            'corrigé': 'answer key', 'brouillon': 'draft', 'bibliothèque': 'library', 'salle de classe': 'classroom',
+            'professeur': 'teacher', 'élève': 'student', 'trimestre': 'term', 'semestre': 'semester',
+            'réussir': 'to succeed', 'apprendre': 'to learn', 'comprendre': 'to understand', 'mémoriser': 'to memorize'
+        };
+
+        let state = null;
+        let currentTab = 'timetable';
+        let weekFilter = 'ALL';
+        let firedReminders = new Set();
+        let pomoSeconds = 25 * 60;
+        let pomoDuration = 25 * 60;
+        let pomoInterval = null;
+        let aiAbortController = null;
+        let editingMessageIndex = null;
+
+        /* ======================================================================
+           1. SPLASH SCREEN & GESTION HORS-LIGNE (POPUP BAS D'ÉCRAN)
+           ====================================================================== */
+        function initSplash() {
+            const splash = document.getElementById('sf-splash');
+            const fill = document.getElementById('sf-splash-fill');
+            if (!splash) return;
+            requestAnimationFrame(() => { if (fill) fill.style.width = '100%'; });
+            const hide = () => splash.classList.add('hidden-splash');
+            setTimeout(hide, 750);
+            setTimeout(hide, 2200); // Fail-safe absolu
+        }
+
+        let offlineToastTimeout = null;
+        function showBottomNetworkPopup(message, isOnline = false) {
+            const toast = document.getElementById('sf-offline-toast');
+            const dot = document.getElementById('sf-offline-dot');
+            const text = document.getElementById('sf-offline-text');
+            if (!toast || !dot || !text) return;
+            text.textContent = message;
+            dot.style.background = isOnline ? '#10b981' : '#f59e0b';
+            toast.style.borderColor = isOnline ? 'rgba(16, 185, 129, 0.55)' : 'rgba(245, 158, 11, 0.55)';
+            toast.classList.add('visible');
+            clearTimeout(offlineToastTimeout);
+            offlineToastTimeout = setTimeout(() => {
+                toast.classList.remove('visible');
+            }, 3800);
+        }
+
+        window.addEventListener('offline', () => {
+            showBottomNetworkPopup('Pas de connexion internet — Mode hors-ligne actif', false);
+            updateTranslatorBadge();
+        });
+        window.addEventListener('online', () => {
+            showBottomNetworkPopup('Connexion internet rétablie', true);
+            updateTranslatorBadge();
+            syncSupabaseQueue(true);
+        });
+
+        /* ======================================================================
+           2. PERSISTANCE NON-DESTRUCTIVE & DONNÉES INITIALES
+           ====================================================================== */
+        function createSeededState() {
+            const today = toISODate(new Date());
+            const inFiveDays = toISODate(new Date(Date.now() + 5 * 86400000));
+            return {
+                theme: 'light',
+                profile: { name: 'Alex', groupCode: '', supabaseUrl: '', supabaseKey: '' },
+                syncQueue: [],
+                streak: { count: 3, lastDate: today },
+                studyMinutesByDay: { [today]: 45 },
+                subjects: [
+                    { id: 'sub-math', name: 'Mathématiques', color: '#4f46e5', coeff: 6, grade: 15.5, teacher: 'M. Laurent • Salle 204' },
+                    { id: 'sub-phys', name: 'Physique-Chimie', color: '#0891b2', coeff: 5, grade: 14.0, teacher: 'Mme Bernard • Labo 1' },
+                    { id: 'sub-eng', name: 'Anglais', color: '#059669', coeff: 3, grade: 16.5, teacher: 'Ms. Taylor • Salle 302' },
+                    { id: 'sub-phil', name: 'Philosophie', color: '#d97706', coeff: 4, grade: 13.0, teacher: 'M. Moreau • Salle 108' }
+                ],
+                slots: [
+                    { id: 'sl-1', day: 'Lundi', start: '08:00', end: '10:00', week: 'ALL', subjectId: 'sub-math', room: 'Salle 204', note: 'Analyse & Fonctions' },
+                    { id: 'sl-2', day: 'Lundi', start: '10:15', end: '12:00', week: 'A', subjectId: 'sub-eng', room: 'Salle 302', note: 'Compréhension orale' },
+                    { id: 'sl-3', day: 'Mardi', start: '09:00', end: '11:00', week: 'ALL', subjectId: 'sub-phys', room: 'Labo 1', note: 'TP Mécanique' },
+                    { id: 'sl-4', day: 'Mercredi', start: '14:00', end: '16:00', week: 'B', subjectId: 'sub-phil', room: 'Salle 108', note: 'Méthode dissertation' }
+                ],
+                revisions: [
+                    { id: 'rev-1', subjectId: 'sub-math', topic: 'Dérivées et variations de fonctions', date: today, time: '17:30', offset: 0, priority: 'Haute', intervalIndex: 1, completed: false, minutesSpent: 45 },
+                    { id: 'rev-2', subjectId: 'sub-phys', topic: 'Lois de Newton & chute libre', date: today, time: '19:00', offset: 10, priority: 'Moyenne', intervalIndex: 0, completed: false, minutesSpent: 20 }
+                ],
+                exams: [
+                    { id: 'ex-1', subjectId: 'sub-math', title: 'Devoir Surveillé — Analyse', date: inFiveDays, time: '08:30', chapters: ['Limites', 'Dérivation', 'Continuité'] }
+                ],
+                translationCache: {},
+                chatSessions: [
+                    {
+                        id: 'chat-1',
+                        title: 'Équation du second degré',
+                        messages: [
+                            { role: 'ai', text: 'Bonjour ! Je suis ton **Tuteur IA**. Pose-moi une question en mathématiques, physique, anglais ou méthodologie (fonctionne aussi hors-ligne sur les notions clés).' }
+                        ]
+                    }
+                ],
+                activeChatId: 'chat-1'
+            };
+        }
+
+        function createEmptyState() {
+            return {
+                theme: 'light',
+                profile: { name: 'Ami', groupCode: '', supabaseUrl: '', supabaseKey: '' },
+                syncQueue: [],
+                streak: { count: 0, lastDate: null },
+                studyMinutesByDay: {},
+                subjects: [],
+                slots: [],
+                revisions: [],
+                exams: [],
+                translationCache: {},
+                chatSessions: [
+                    { id: 'chat-1', title: 'Nouvelle discussion', messages: [{ role: 'ai', text: 'Bonjour ! Pose ta question pour commencer.' }] }
+                ],
+                activeChatId: 'chat-1'
+            };
+        }
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    return { ...createEmptyState(), ...JSON.parse(saved) };
+                }
+            } catch (err) {
+                console.error('Erreur lecture localStorage:', err);
+            }
+            if (!localStorage.getItem(INIT_FLAG_KEY)) {
+                const initial = createSeededState();
+                localStorage.setItem(INIT_FLAG_KEY, 'true');
+                saveState(initial);
+                return initial;
+            }
+            return createEmptyState();
+        }
+
+        function saveState(customState) {
+            const target = customState || state;
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(target));
+            } catch (err) {
+                console.error('Erreur sauvegarde localStorage:', err);
+            }
+        }
+
+        function queueSyncAction(action, payload) {
+            state.syncQueue = state.syncQueue || [];
+            state.syncQueue.push({ id: 'op-' + Date.now(), action, payload, ts: new Date().toISOString() });
+            const badge = document.getElementById('sync-queue-count');
+            if (badge) badge.textContent = String(state.syncQueue.length);
+        }
+
+        /* ======================================================================
+           3. AVATAR CIRCULAIRE INITIALE UNIQUEMENT & PROFIL / SUPABASE
+           ====================================================================== */
+        function getDeterministicColor(name) {
+            const clean = (name || 'Ami').trim().toLowerCase();
+            let hash = 0;
+            for (let i = 0; i < clean.length; i++) {
+                hash = ((hash << 5) - hash) + clean.charCodeAt(i);
+            }
+            return AVATAR_PALETTE[Math.abs(hash) % AVATAR_PALETTE.length];
+        }
+
+        function renderAvatar() {
+            const name = (state.profile?.name || 'Ami').trim();
+            const letter = name ? name.charAt(0).toUpperCase() : 'A';
+            const color = getDeterministicColor(name);
+            ['sf-avatar-btn', 'modal-avatar-preview'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.textContent = letter;
+                el.style.backgroundColor = color;
+            });
+            const sub = document.getElementById('sf-mode-subtitle');
+            if (sub) {
+                sub.textContent = state.profile?.groupCode
+                    ? `${name} • Groupe ${state.profile.groupCode}`
+                    : `${name} • Espace personnel`;
+            }
+        }
+
+        function openProfileModal() {
+            document.getElementById('prof-name-input').value = state.profile?.name || '';
+            document.getElementById('prof-group-code').value = state.profile?.groupCode || '';
+            document.getElementById('prof-sb-url').value = state.profile?.supabaseUrl || '';
+            document.getElementById('prof-sb-key').value = state.profile?.supabaseKey || '';
+            document.getElementById('sync-queue-count').textContent = String((state.syncQueue || []).length);
+            openModal('modal-profile');
+        }
+
+        function saveProfileSettings() {
+            const name = document.getElementById('prof-name-input').value.trim() || 'Ami';
+            state.profile.name = name;
+            queueSyncAction('update_profile', { name });
+            saveState();
+            renderAvatar();
+            showBottomNetworkPopup(`Profil mis à jour : ${name} (${name.charAt(0).toUpperCase()})`, true);
+        }
+
+        function saveSupabaseSettings() {
+            state.profile.groupCode = document.getElementById('prof-group-code').value.trim();
+            state.profile.supabaseUrl = document.getElementById('prof-sb-url').value.trim().replace(/\/+$/, '');
+            state.profile.supabaseKey = document.getElementById('prof-sb-key').value.trim();
+            saveState();
+            renderAvatar();
+            showBottomNetworkPopup('Configuration Supabase enregistrée', true);
+            syncSupabaseQueue(false);
+        }
+
+        async function syncSupabaseQueue(silent = false) {
+            const { supabaseUrl, supabaseKey, groupCode, name } = state.profile || {};
+            if (!supabaseUrl || !supabaseKey) {
+                if (!silent) showBottomNetworkPopup('Renseigne l’URL et la clé Supabase d’abord', false);
+                return;
+            }
+            if (!navigator.onLine) {
+                if (!silent) showBottomNetworkPopup('Pas de connexion internet — Sync mise en attente', false);
+                return;
+            }
+            try {
+                const res = await fetch(`${supabaseUrl}/rest/v1/studyflow_profiles`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'apikey': supabaseKey,
+                        'Authorization': `Bearer ${supabaseKey}`,
+                        'Prefer': 'resolution=merge-duplicates'
+                    },
+                    body: JSON.stringify({
+                        display_name: name || 'Ami',
+                        group_code: groupCode || 'personal',
+                        payload: { subjects: state.subjects, slots: state.slots, revisions: state.revisions, exams: state.exams },
+                        updated_at: new Date().toISOString()
+                    })
+                });
+                if (res.ok) {
+                    state.syncQueue = [];
+                    saveState();
+                    document.getElementById('sync-queue-count').textContent = '0';
+                    if (!silent) showBottomNetworkPopup('Données synchronisées avec Supabase', true);
+                } else if (!silent) {
+                    showBottomNetworkPopup('Table Supabase non trouvée (données gardées en local)', false);
+                }
+            } catch (_) {
+                if (!silent) showBottomNetworkPopup('Pas de connexion internet', false);
+            }
+        }
+
+        function exportBackupJSON() {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `studyflow-backup-${toISODate(new Date())}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importBackupJSON(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    state = { ...createEmptyState(), ...imported };
+                    saveState();
+                    renderAll();
+                    closeModal('modal-profile');
+                    showBottomNetworkPopup('Sauvegarde importée avec succès', true);
+                } catch (_) {
+                    showBottomNetworkPopup('Fichier JSON invalide', false);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function appendDemoExamples() {
+            const seed = createSeededState();
+            const subIds = new Set(state.subjects.map(s => s.id));
+            seed.subjects.forEach(s => { if (!subIds.has(s.id)) state.subjects.push(s); });
+            const slotIds = new Set(state.slots.map(s => s.id));
+            seed.slots.forEach(s => { if (!slotIds.has(s.id)) state.slots.push(s); });
+            const revIds = new Set(state.revisions.map(r => r.id));
+            seed.revisions.forEach(r => { if (!revIds.has(r.id)) state.revisions.push(r); });
+            saveState();
+            renderAll();
+            showBottomNetworkPopup('Exemples ajoutés sans écraser tes données', true);
+        }
+
+        function resetAllUserData() {
+            state = createEmptyState();
+            saveState();
+            renderAll();
+            closeModal('modal-profile');
+            showBottomNetworkPopup('Toutes les données ont été réinitialisées', true);
+        }
+
+        /* ======================================================================
+           4. NAVIGATION, THÈME & UTILITAIRES
+           ====================================================================== */
+        function applyTheme() {
+            const isDark = state.theme === 'dark';
+            document.documentElement.classList.toggle('dark', isDark);
+            document.documentElement.classList.toggle('light', !isDark);
+            const glyph = document.getElementById('sf-theme-glyph');
+            if (glyph) glyph.textContent = isDark ? '☀️' : '🌙';
+        }
+
+        function toggleTheme() {
+            state.theme = state.theme === 'dark' ? 'light' : 'dark';
+            saveState();
+            applyTheme();
+        }
+
+        function switchTab(tabName) {
+            currentTab = tabName;
+            document.querySelectorAll('.sf-tab').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tabName);
+            });
+            document.querySelectorAll('.sf-view').forEach(view => {
+                view.classList.toggle('hidden', view.id !== `view-${tabName}`);
+            });
+            if (tabName === 'stats') renderStats();
+            if (tabName === 'ai') renderChatMessages();
+        }
+
+        function openModal(id) { document.getElementById(id)?.classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id)?.classList.add('hidden'); }
+
+        function toISODate(d) {
+            const yr = d.getFullYear();
+            const mo = String(d.getMonth() + 1).padStart(2, '0');
+            const da = String(d.getDate()).padStart(2, '0');
+            return `${yr}-${mo}-${da}`;
+        }
+
+        function getSubjectById(id) {
+            return state.subjects.find(s => s.id === id) || { id: 'none', name: 'Matière', color: '#4f46e5', coeff: 1 };
+        }
+
+        function populateSubjectSelects() {
+            const options = state.subjects.length
+                ? state.subjects.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('')
+                : '<option value="">Ajoute d’abord une matière</option>';
+            ['slot-subject', 'rev-subject', 'exam-subject', 'pomo-subject-select'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = options;
+            });
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        /* ======================================================================
+           5. EMPLOI DU TEMPS (SEMAINE A / B + CRUD)
+           ====================================================================== */
+        function setWeekFilter(w) {
+            weekFilter = w;
+            document.querySelectorAll('.week-btn').forEach(btn => {
+                const active = btn.dataset.week === w;
+                btn.style.background = active ? 'var(--surface)' : 'transparent';
+                btn.style.color = active ? 'var(--accent)' : 'var(--text-muted)';
+            });
+            renderTimetable();
+        }
+
+        function renderTimetable() {
+            const grid = document.getElementById('timetable-grid');
+            const dayFilter = document.getElementById('day-filter')?.value || 'ALL';
+            const visibleDays = dayFilter === 'ALL' ? DAYS_LIST : [dayFilter];
+            const todayIndex = (new Date().getDay() + 6) % 7;
+            const todayName = DAYS_LIST[todayIndex];
+
+            grid.innerHTML = visibleDays.map(day => {
+                const daySlots = state.slots
+                    .filter(s => s.day === day && (weekFilter === 'ALL' || s.week === 'ALL' || s.week === weekFilter))
+                    .sort((a, b) => a.start.localeCompare(b.start));
+                const isToday = day === todayName;
+
+                const slotsHtml = daySlots.length
+                    ? daySlots.map(slot => {
+                        const sub = getSubjectById(slot.subjectId);
+                        return `
+                        <div class="sf-slot-card" style="border-left-color:${sub.color};">
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;">
+                                <span style="font-size:0.74rem;font-weight:800;color:${sub.color};">${slot.start} - ${slot.end}</span>
+                                <div style="display:flex;align-items:center;gap:0.3rem;">
+                                    ${slot.week !== 'ALL' ? `<span class="sf-badge">Sem. ${slot.week}</span>` : ''}
+                                    <button class="sf-btn sf-btn-sm" style="padding:0.15rem 0.35rem;color:var(--danger);" onclick="deleteSlot('${slot.id}')" title="Supprimer">✕</button>
+                                </div>
+                            </div>
+                            <div style="font-weight:800;font-size:0.9rem;">${escapeHtml(sub.name)}</div>
+                            <div style="font-size:0.75rem;color:var(--text-muted);">${escapeHtml(slot.room || 'Salle non précisée')}${slot.note ? ' • ' + escapeHtml(slot.note) : ''}</div>
+                        </div>`;
+                    }).join('')
+                    : `<p class="sf-muted" style="font-size:0.78rem;padding:0.4rem 0;">Aucun cours prévu</p>`;
+
+                return `
+                <div class="sf-card" style="${isToday ? 'border-color:var(--accent);' : ''}">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.65rem;">
+                        <div style="display:flex;align-items:center;gap:0.45rem;">
+                            <strong style="font-size:0.96rem;">${day}</strong>
+                            ${isToday ? '<span class="sf-badge" style="background:var(--accent-soft);color:var(--accent);border-color:transparent;">Aujourd’hui</span>' : ''}
+                        </div>
+                        <button class="sf-btn sf-btn-secondary sf-btn-sm" onclick="openSlotModal('${day}')">+</button>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:0.55rem;">${slotsHtml}</div>
+                </div>`;
+            }).join('');
+        }
+
+        function openSlotModal(defaultDay = 'Lundi') {
+            populateSubjectSelects();
+            document.getElementById('slot-id').value = '';
+            document.getElementById('slot-day').value = defaultDay;
+            document.getElementById('slot-week').value = 'ALL';
+            document.getElementById('slot-room').value = '';
+            document.getElementById('slot-note').value = '';
+            openModal('modal-slot');
+        }
+
+        function saveSlotForm(e) {
+            e.preventDefault();
+            const subjectId = document.getElementById('slot-subject').value;
+            if (!subjectId) {
+                showBottomNetworkPopup('Crée d’abord une matière dans l’onglet Matières', false);
+                return;
+            }
+            const newSlot = {
+                id: 'sl-' + Date.now(),
+                day: document.getElementById('slot-day').value,
+                week: document.getElementById('slot-week').value,
+                subjectId,
+                start: document.getElementById('slot-start').value,
+                end: document.getElementById('slot-end').value,
+                room: document.getElementById('slot-room').value.trim(),
+                note: document.getElementById('slot-note').value.trim()
+            };
+            state.slots.push(newSlot);
+            queueSyncAction('add_slot', newSlot);
+            saveState();
+            renderTimetable();
+            closeModal('modal-slot');
+        }
+
+        function deleteSlot(id) {
+            state.slots = state.slots.filter(s => s.id !== id);
+            queueSyncAction('delete_slot', { id });
+            saveState();
+            renderTimetable();
+        }
+
+        /* ======================================================================
+           6. RÉVISIONS, RÉPÉTITION ESPACÉE & MINUTEUR POMODORO
+           ====================================================================== */
+        const SR_INTERVALS = [1, 3, 7, 14, 30];
+
+        function openRevisionModal() {
+            populateSubjectSelects();
+            document.getElementById('rev-date').value = toISODate(new Date());
+            document.getElementById('rev-topic').value = '';
+            openModal('modal-revision');
+        }
+
+        function saveRevisionForm(e) {
+            e.preventDefault();
+            const subjectId = document.getElementById('rev-subject').value;
+            if (!subjectId) return;
+            const rev = {
+                id: 'rev-' + Date.now(),
+                subjectId,
+                topic: document.getElementById('rev-topic').value.trim(),
+                date: document.getElementById('rev-date').value,
+                time: document.getElementById('rev-time').value,
+                offset: Number(document.getElementById('rev-offset').value || 0),
+                priority: document.getElementById('rev-priority').value,
+                intervalIndex: 0,
+                completed: false,
+                minutesSpent: 0
+            };
+            state.revisions.push(rev);
+            queueSyncAction('add_revision', rev);
+            saveState();
+            renderAll();
+            closeModal('modal-revision');
+            scheduleCapacitorReminders();
+        }
+
+        function applySpacedRepetition(id, difficulty) {
+            const rev = state.revisions.find(r => r.id === id);
+            if (!rev) return;
+            if (difficulty === 'hard') {
+                rev.intervalIndex = 0;
+            } else if (difficulty === 'medium') {
+                rev.intervalIndex = Math.min(rev.intervalIndex + 1, SR_INTERVALS.length - 1);
+            } else {
+                rev.intervalIndex = Math.min(rev.intervalIndex + 2, SR_INTERVALS.length - 1);
+                rev.completed = true;
+            }
+            const daysToAdd = SR_INTERVALS[rev.intervalIndex];
+            const nextDate = new Date();
+            nextDate.setDate(nextDate.getDate() + daysToAdd);
+            rev.date = toISODate(nextDate);
+            recordStudyMinutes(20);
+            saveState();
+            renderAll();
+            showBottomNetworkPopup(`Prochaine révision programmée à J+${daysToAdd} (${rev.date})`, true);
+        }
+
+        function toggleRevisionComplete(id) {
+            const rev = state.revisions.find(r => r.id === id);
+            if (!rev) return;
+            rev.completed = !rev.completed;
+            if (rev.completed) recordStudyMinutes(25);
+            saveState();
+            renderAll();
+        }
+
+        function deleteRevision(id) {
+            state.revisions = state.revisions.filter(r => r.id !== id);
+            saveState();
+            renderAll();
+        }
+
+        function renderRevisions() {
+            const list = document.getElementById('revisions-list');
+            const pendingCount = state.revisions.filter(r => !r.completed).length;
+            document.getElementById('pill-revisions').textContent = String(pendingCount);
+
+            if (!state.revisions.length) {
+                list.innerHTML = '<p class="sf-muted">Aucune révision planifiée. Clique sur "+ Révision".</p>';
+                return;
+            }
+
+            const sorted = [...state.revisions].sort((a, b) => Number(a.completed) - Number(b.completed) || a.date.localeCompare(b.date));
+            list.innerHTML = sorted.map(rev => {
+                const sub = getSubjectById(rev.subjectId);
+                return `
+                <div style="padding:0.75rem;border-radius:13px;background:var(--surface-2);border-left:4px solid ${sub.color};opacity:${rev.completed ? '0.68' : '1'};">
+                    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:0.5rem;">
+                        <div style="display:flex;align-items:flex-start;gap:0.5rem;">
+                            <input type="checkbox" ${rev.completed ? 'checked' : ''} onchange="toggleRevisionComplete('${rev.id}')" style="margin-top:0.25rem;width:16px;height:16px;">
+                            <div>
+                                <div style="font-weight:800;font-size:0.88rem;text-decoration:${rev.completed ? 'line-through' : 'none'};">${escapeHtml(rev.topic)}</div>
+                                <div style="font-size:0.75rem;color:var(--text-muted);">${escapeHtml(sub.name)} • ${rev.date} à ${rev.time} (${rev.priority})</div>
+                            </div>
+                        </div>
+                        <button class="sf-btn sf-btn-sm" style="color:var(--danger);padding:0.15rem 0.4rem;" onclick="deleteRevision('${rev.id}')">✕</button>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:0.35rem;margin-top:0.55rem;">
+                        <button class="sf-btn sf-btn-danger sf-btn-sm" onclick="applySpacedRepetition('${rev.id}','hard')">Difficile (J+1)</button>
+                        <button class="sf-btn sf-btn-secondary sf-btn-sm" onclick="applySpacedRepetition('${rev.id}','medium')">Moyen (J+${SR_INTERVALS[Math.min(rev.intervalIndex + 1, 4)]})</button>
+                        <button class="sf-btn sf-btn-success sf-btn-sm" onclick="applySpacedRepetition('${rev.id}','easy')">Facile (Valider)</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        /* Minuteur Pomodoro */
+        function updatePomodoroDisplay() {
+            const m = String(Math.floor(pomoSeconds / 60)).padStart(2, '0');
+            const s = String(pomoSeconds % 60).padStart(2, '0');
+            document.getElementById('pomo-display').textContent = `${m}:${s}`;
+        }
+
+        function setPomodoroMode(minutes) {
+            clearInterval(pomoInterval);
+            pomoInterval = null;
+            pomoDuration = minutes * 60;
+            pomoSeconds = pomoDuration;
+            document.getElementById('pomo-toggle-btn').textContent = 'Démarrer';
+            document.getElementById('pomo-state-label').textContent = `Session ${minutes} min`;
+            updatePomodoroDisplay();
+        }
+
+        function togglePomodoro() {
+            const btn = document.getElementById('pomo-toggle-btn');
+            if (pomoInterval) {
+                clearInterval(pomoInterval);
+                pomoInterval = null;
+                btn.textContent = 'Reprendre';
+                document.getElementById('pomo-state-label').textContent = 'En pause';
+                return;
+            }
+            btn.textContent = 'Pause';
+            document.getElementById('pomo-state-label').textContent = 'En cours...';
+            pomoInterval = setInterval(() => {
+                pomoSeconds--;
+                updatePomodoroDisplay();
+                if (pomoSeconds <= 0) {
+                    clearInterval(pomoInterval);
+                    pomoInterval = null;
+                    btn.textContent = 'Démarrer';
+                    document.getElementById('pomo-state-label').textContent = 'Terminé !';
+                    testAlarmSound();
+                    recordStudyMinutes(Math.round(pomoDuration / 60));
+                    showBottomNetworkPopup('Session Pomodoro terminée ! Bravo !', true);
+                }
+            }, 1000);
+        }
+
+        function resetPomodoro() {
+            clearInterval(pomoInterval);
+            pomoInterval = null;
+            pomoSeconds = pomoDuration;
+            document.getElementById('pomo-toggle-btn').textContent = 'Démarrer';
+            document.getElementById('pomo-state-label').textContent = 'Prêt';
+            updatePomodoroDisplay();
+        }
+
+        /* ======================================================================
+           7. EXAMENS, COMPTE À REBOURS & GÉNÉRATEUR DE PLANNING AUTOMATIQUE
+           ====================================================================== */
+        function openExamModal() {
+            populateSubjectSelects();
+            const nextWeek = new Date(Date.now() + 7 * 86400000);
+            document.getElementById('exam-date').value = toISODate(nextWeek);
+            document.getElementById('exam-title').value = '';
+            document.getElementById('exam-chapters').value = '';
+            openModal('modal-exam');
+        }
+
+        function saveExamForm(e) {
+            e.preventDefault();
+            const subjectId = document.getElementById('exam-subject').value;
+            if (!subjectId) return;
+            const rawChapters = document.getElementById('exam-chapters').value;
+            const chapters = rawChapters.split(',').map(c => c.trim()).filter(Boolean);
+            state.exams.push({
+                id: 'ex-' + Date.now(),
+                subjectId,
+                title: document.getElementById('exam-title').value.trim(),
+                date: document.getElementById('exam-date').value,
+                time: document.getElementById('exam-time').value,
+                chapters: chapters.length ? chapters : ['Révision générale']
+            });
+            saveState();
+            renderAll();
+            closeModal('modal-exam');
+        }
+
+        function generateExamPlan(examId) {
+            const exam = state.exams.find(x => x.id === examId);
+            if (!exam) return;
+            const targetTime = new Date(`${exam.date}T${exam.time}:00`).getTime();
+            const daysLeft = Math.max(1, Math.ceil((targetTime - Date.now()) / 86400000));
+            const chapters = exam.chapters.length ? exam.chapters : [exam.title];
+
+            chapters.forEach((chap, idx) => {
+                const offsetDay = Math.min(daysLeft - 1, Math.floor((idx * daysLeft) / chapters.length));
+                const d = new Date(Date.now() + offsetDay * 86400000);
+                state.revisions.push({
+                    id: 'rev-' + Date.now() + '-' + idx,
+                    subjectId: exam.subjectId,
+                    topic: `[Examen] ${chap}`,
+                    date: toISODate(d),
+                    time: '18:00',
+                    offset: 10,
+                    priority: 'Haute',
+                    intervalIndex: 0,
+                    completed: false,
+                    minutesSpent: 0
+                });
+            });
+            saveState();
+            renderAll();
+            switchTab('revisions');
+            showBottomNetworkPopup(`${chapters.length} séance(s) générée(s) avant l'examen !`, true);
+        }
+
+        function deleteExam(id) {
+            state.exams = state.exams.filter(x => x.id !== id);
+            saveState();
+            renderAll();
+        }
+
+        function renderExams() {
+            const grid = document.getElementById('exams-grid');
+            document.getElementById('pill-exams').textContent = String(state.exams.length);
+            if (!state.exams.length) {
+                grid.innerHTML = '<div class="sf-card"><p class="sf-muted">Aucun examen enregistré.</p></div>';
+                return;
+            }
+            grid.innerHTML = state.exams.map(ex => {
+                const sub = getSubjectById(ex.subjectId);
+                const diffMs = new Date(`${ex.date}T${ex.time}:00`).getTime() - Date.now();
+                const isPast = diffMs <= 0;
+                const days = Math.max(0, Math.floor(diffMs / 86400000));
+                const hours = Math.max(0, Math.floor((diffMs % 86400000) / 3600000));
+
+                return `
+                <div class="sf-card" style="border-top:4px solid ${sub.color};display:flex;flex-direction:column;justify-content:space-between;gap:0.75rem;">
+                    <div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;">
+                            <span class="sf-badge" style="color:${sub.color};">${escapeHtml(sub.name)}</span>
+                            <button class="sf-btn sf-btn-sm" style="color:var(--danger);padding:0.15rem 0.4rem;" onclick="deleteExam('${ex.id}')">✕</button>
+                        </div>
+                        <h3 style="margin:0.45rem 0 0.2rem;font-size:0.98rem;font-weight:800;">${escapeHtml(ex.title)}</h3>
+                        <p class="sf-muted">${ex.date} à ${ex.time}</p>
+                        <div style="margin-top:0.65rem;padding:0.55rem;border-radius:11px;background:var(--surface-2);font-weight:800;font-size:0.9rem;text-align:center;">
+                            ${isPast ? 'Épreuve passée' : `J-${days} • ${hours}h restantes`}
+                        </div>
+                    </div>
+                    <button class="sf-btn sf-btn-primary sf-btn-sm" onclick="generateExamPlan('${ex.id}')">Générer planning de révision</button>
+                </div>`;
+            }).join('');
+        }
+
+        /* ======================================================================
+           8. MATIÈRES, COEFFICIENTS & MOYENNE PONDÉRÉE
+           ====================================================================== */
+        function openSubjectModal(subId = null) {
+            const sub = subId ? state.subjects.find(s => s.id === subId) : null;
+            document.getElementById('sub-id').value = sub ? sub.id : '';
+            document.getElementById('sub-name').value = sub ? sub.name : '';
+            document.getElementById('sub-color').value = sub ? sub.color : '#4f46e5';
+            document.getElementById('sub-coeff').value = sub ? sub.coeff : 4;
+            document.getElementById('sub-grade').value = sub && sub.grade !== null && sub.grade !== '' ? sub.grade : '';
+            document.getElementById('sub-teacher').value = sub ? (sub.teacher || '') : '';
+            openModal('modal-subject');
+        }
+
+        function saveSubjectForm(e) {
+            e.preventDefault();
+            const id = document.getElementById('sub-id').value;
+            const gradeRaw = document.getElementById('sub-grade').value;
+            const item = {
+                id: id || ('sub-' + Date.now()),
+                name: document.getElementById('sub-name').value.trim(),
+                color: document.getElementById('sub-color').value,
+                coeff: Number(document.getElementById('sub-coeff').value || 1),
+                grade: gradeRaw === '' ? null : Number(gradeRaw),
+                teacher: document.getElementById('sub-teacher').value.trim()
+            };
+            if (id) {
+                const idx = state.subjects.findIndex(s => s.id === id);
+                if (idx >= 0) state.subjects[idx] = item;
+            } else {
+                state.subjects.push(item);
+            }
+            queueSyncAction('upsert_subject', item);
+            saveState();
+            renderAll();
+            closeModal('modal-subject');
+        }
+
+        function deleteSubject(id) {
+            state.subjects = state.subjects.filter(s => s.id !== id);
+            saveState();
+            renderAll();
+        }
+
+        function computeWeightedAverage() {
+            let sum = 0;
+            let coeffSum = 0;
+            state.subjects.forEach(s => {
+                if (typeof s.grade === 'number' && !isNaN(s.grade)) {
+                    sum += s.grade * (s.coeff || 1);
+                    coeffSum += (s.coeff || 1);
+                }
+            });
+            return coeffSum > 0 ? (sum / coeffSum).toFixed(2) : null;
+        }
+
+        function renderSubjects() {
+            const grid = document.getElementById('subjects-grid');
+            if (!state.subjects.length) {
+                grid.innerHTML = '<div class="sf-card"><p class="sf-muted">Aucune matière configurée.</p></div>';
+                return;
+            }
+            const sorted = [...state.subjects].sort((a, b) => (b.coeff || 1) - (a.coeff || 1));
+            grid.innerHTML = sorted.map(s => {
+                const priorityLabel = s.coeff >= 5 ? 'Priorité élevée' : (s.coeff >= 3 ? 'Priorité moyenne' : 'Standard');
+                return `
+                <div class="sf-card" style="border-left:5px solid ${s.color};">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;">
+                        <strong style="font-size:0.98rem;">${escapeHtml(s.name)}</strong>
+                        <span class="sf-badge">Coeff. ${s.coeff}</span>
+                    </div>
+                    <p class="sf-muted">${escapeHtml(s.teacher || 'Aucun détail salle/prof')}</p>
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:0.85rem;padding-top:0.65rem;border-top:1px solid var(--border);">
+                        <div>
+                            <div style="font-size:0.7rem;color:var(--text-muted);">${priorityLabel}</div>
+                            <div style="font-weight:800;font-size:0.95rem;color:${s.color};">${s.grade !== null ? `${s.grade} / 20` : 'Non noté'}</div>
+                        </div>
+                        <div style="display:flex;gap:0.35rem;">
+                            <button class="sf-btn sf-btn-secondary sf-btn-sm" onclick="openSubjectModal('${s.id}')">Éditer</button>
+                            <button class="sf-btn sf-btn-danger sf-btn-sm" onclick="deleteSubject('${s.id}')">✕</button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        /* ======================================================================
+           9. STATISTIQUES AVANCÉES
+           ====================================================================== */
+        function recordStudyMinutes(mins) {
+            const today = toISODate(new Date());
+            state.studyMinutesByDay = state.studyMinutesByDay || {};
+            state.studyMinutesByDay[today] = (state.studyMinutesByDay[today] || 0) + mins;
+
+            const yesterday = toISODate(new Date(Date.now() - 86400000));
+            if (state.streak.lastDate === today) {
+                // Déjà compté aujourd'hui
+            } else if (state.streak.lastDate === yesterday) {
+                state.streak.count += 1;
+                state.streak.lastDate = today;
+            } else {
+                state.streak.count = 1;
+                state.streak.lastDate = today;
+            }
+            saveState();
+            updateKpiHeader();
+            renderStats();
+        }
+
+        function logQuickStudySession() {
+            recordStudyMinutes(30);
+            showBottomNetworkPopup('+30 minutes ajoutées à tes statistiques !', true);
+        }
+
+        function renderStats() {
+            const byDay = state.studyMinutesByDay || {};
+            const totalMins = Object.values(byDay).reduce((acc, v) => acc + Number(v || 0), 0);
+            const h = Math.floor(totalMins / 60);
+            const m = String(totalMins % 60).padStart(2, '0');
+            document.getElementById('stat-total-hours').textContent = `${h} h ${m}`;
+            document.getElementById('stat-streak-days').textContent = `${state.streak?.count || 0} jour(s)`;
+
+            const totalRev = state.revisions.length;
+            const doneRev = state.revisions.filter(r => r.completed).length;
+            const pct = totalRev > 0 ? Math.round((doneRev / totalRev) * 100) : 0;
+            document.getElementById('stat-completion').textContent = `${pct} %`;
+
+            // Graphique 7 derniers jours
+            const chart = document.getElementById('stats-7days-chart');
+            const daysData = [];
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date(Date.now() - i * 86400000);
+                const iso = toISODate(d);
+                const label = d.toLocaleDateString('fr-FR', { weekday: 'short' }).slice(0, 3);
+                daysData.push({ label, mins: byDay[iso] || 0 });
+            }
+            const maxMins = Math.max(60, ...daysData.map(x => x.mins));
+            chart.innerHTML = daysData.map(d => {
+                const heightPct = Math.max(6, Math.round((d.mins / maxMins) * 100));
+                return `
+                <div class="sf-bar-col">
+                    <span style="font-size:0.68rem;color:var(--text-muted);font-weight:700;">${d.mins}m</span>
+                    <div class="sf-bar-fill" style="height:${heightPct}%;"></div>
+                    <span style="font-size:0.72rem;font-weight:700;">${d.label}</span>
+                </div>`;
+            }).join('');
+
+            // Répartition par matière
+            const breakdown = document.getElementById('stats-subjects-breakdown');
+            const totalCoeff = state.subjects.reduce((acc, s) => acc + (s.coeff || 1), 0) || 1;
+            breakdown.innerHTML = state.subjects.map(s => {
+                const weightPct = Math.round(((s.coeff || 1) / totalCoeff) * 100);
+                return `
+                <div>
+                    <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:700;margin-bottom:0.25rem;">
+                        <span>${escapeHtml(s.name)} (Coeff. ${s.coeff})</span>
+                        <span>${weightPct} %</span>
+                    </div>
+                    <div class="sf-progress-track">
+                        <div class="sf-progress-fill" style="width:${weightPct}%;background:${s.color};"></div>
+                    </div>
+                </div>`;
+            }).join('') || '<p class="sf-muted">Ajoute des matières pour voir la répartition.</p>';
+        }
+
+        /* ======================================================================
+           10. TRADUCTEUR BILINGUE (ANGLAIS HORS-LIGNE + API EN LIGNE)
+           ====================================================================== */
+        function updateTranslatorBadge() {
+            const from = document.getElementById('trans-from').value;
+            const to = document.getElementById('trans-to').value;
+            const badge = document.getElementById('trans-mode-badge');
+            const isEnPair = (from === 'fr' && to === 'en') || (from === 'en' && to === 'fr');
+            if (isEnPair) {
+                badge.textContent = navigator.onLine ? 'FR ↔ EN Hors-ligne + API' : 'FR ↔ EN Hors-ligne actif';
+            } else {
+                badge.textContent = navigator.onLine ? 'API en ligne active' : 'Connexion requise (hors EN)';
+            }
+        }
+
+        function swapTranslatorLangs() {
+            const fromEl = document.getElementById('trans-from');
+            const toEl = document.getElementById('trans-to');
+            const tmp = fromEl.value;
+            fromEl.value = toEl.value;
+            toEl.value = tmp;
+            updateTranslatorBadge();
+        }
+
+        function translateOfflineEnFr(text, from, to) {
+            const clean = text.trim().toLowerCase();
+            if (from === 'fr' && to === 'en') {
+                if (OFFLINE_DICT_FR_EN[clean]) return OFFLINE_DICT_FR_EN[clean];
+                const words = clean.split(/\s+/).map(w => OFFLINE_DICT_FR_EN[w.replace(/[.,!?]/g, '')] || w);
+                const joined = words.join(' ');
+                return joined !== clean ? joined : null;
+            }
+            if (from === 'en' && to === 'fr') {
+                for (const [fr, en] of Object.entries(OFFLINE_DICT_FR_EN)) {
+                    if (en.toLowerCase() === clean) return fr;
+                }
+                const reverseMap = {};
+                Object.entries(OFFLINE_DICT_FR_EN).forEach(([fr, en]) => { reverseMap[en.toLowerCase()] = fr; });
+                const words = clean.split(/\s+/).map(w => reverseMap[w.replace(/[.,!?]/g, '')] || w);
+                const joined = words.join(' ');
+                return joined !== clean ? joined : null;
+            }
+            return null;
+        }
+
+        async function runTranslation() {
+            const text = document.getElementById('trans-input').value.trim();
+            const from = document.getElementById('trans-from').value;
+            const to = document.getElementById('trans-to').value;
+            const out = document.getElementById('trans-output');
+            if (!text) return;
+
+            const cacheKey = `${from}|${to}|${text.toLowerCase()}`;
+            if (state.translationCache?.[cacheKey]) {
+                out.innerHTML = `<strong>Traduction (cache) :</strong> ${escapeHtml(state.translationCache[cacheKey])}`;
+                return;
+            }
+
+            // 1. Priorité moteur hors-ligne pour Français <-> Anglais
+            const offlineResult = translateOfflineEnFr(text, from, to);
+            if (offlineResult && !navigator.onLine) {
+                out.innerHTML = `<strong>Traduction (hors-ligne) :</strong> ${escapeHtml(offlineResult)}`;
+                return;
+            }
+
+            // 2. Tentative API en ligne (MyMemory) si connecté
+            if (navigator.onLine) {
+                out.textContent = 'Traduction en cours...';
+                try {
+                    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${from}|${to}`;
+                    const res = await fetch(url);
+                    const data = await res.json();
+                    const translated = data?.responseData?.translatedText;
+                    if (translated) {
+                        state.translationCache[cacheKey] = translated;
+                        saveState();
+                        out.innerHTML = `<strong>Traduction :</strong> ${escapeHtml(translated)}`;
+                        return;
+                    }
+                } catch (_) {}
+            }
+
+            if (offlineResult) {
+                out.innerHTML = `<strong>Traduction (hors-ligne) :</strong> ${escapeHtml(offlineResult)}`;
+            } else {
+                showBottomNetworkPopup('Pas de connexion internet pour traduire ce texte', false);
+                out.textContent = 'Mot absent du dictionnaire hors-ligne. Connecte-toi pour traduire cette phrase.';
+            }
+        }
+
+        /* ======================================================================
+           11. TUTEUR IA (MATHS CORRIGÉES, MODIFICATION QUESTION, ANNULATION, HISTORIQUE)
+           ====================================================================== */
+        function getActiveChatSession() {
+            let session = state.chatSessions.find(s => s.id === state.activeChatId);
+            if (!session) {
+                session = state.chatSessions[0];
+                state.activeChatId = session.id;
+            }
+            return session;
+        }
+
+        function formatMathAndMarkdown(rawText) {
+            let html = escapeHtml(rawText);
+
+            // Mise en forme gras & listes
+            html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+            html = html.replace(/`([^`]+)`/g, '<code style="background:var(--surface-2);padding:0.1rem 0.35rem;border-radius:6px;">$1</code>');
+
+            // Conversion des notations mathématiques LaTeX / brutes en rendu propre
+            html = html.replace(/\$\$([\s\S]+?)\$\$/g, '<div style="margin:0.45rem 0;padding:0.45rem;border-radius:8px;background:var(--surface-2);font-weight:700;text-align:center;">$1</div>');
+            html = html.replace(/\$([^$]+?)\$/g, '<span style="font-weight:700;color:var(--accent);">$1</span>');
+            html = html.replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '<span class="sf-math-frac"><span>$1</span><span>$2</span></span>');
+            html = html.replace(/\\sqrt\{([^}]+)\}/g, '√($1)');
+            html = html.replace(/\\Delta/g, 'Δ').replace(/\\pi/g, 'π').replace(/\\times/g, '×').replace(/\\neq/g, '≠').replace(/\\leq/g, '≤').replace(/\\geq/g, '≥').replace(/\\infty/g, '∞').replace(/\\rightarrow/g, '→');
+            html = html.replace(/\^2\b/g, '²').replace(/\^3\b/g, '³').replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>');
+            html = html.replace(/\n/g, '<br>');
+            return html;
+        }
+
+        window.rerenderMathMessages = function() {
+            const box = document.getElementById('ai-chat-messages');
+            if (box && window.__sfOnlineAssets.katex && typeof window.renderMathInElement === 'function') {
+                try {
+                    window.renderMathInElement(box, {
+                        delimiters: [
+                            { left: '$$', right: '$$', display: true },
+                            { left: '$', right: '$', display: false }
+                        ],
+                        throwOnError: false
+                    });
+                } catch (_) {}
+            }
+        };
+
+        function renderChatMessages() {
+            const session = getActiveChatSession();
+            const box = document.getElementById('ai-chat-messages');
+            box.innerHTML = session.messages.map((msg, idx) => {
+                if (msg.role === 'user') {
+                    return `
+                    <div class="sf-msg sf-msg-user">
+                        <div>${escapeHtml(msg.text)}</div>
+                        <div style="margin-top:0.35rem;text-align:right;">
+                            <button onclick="editUserQuestion(${idx})" style="background:rgba(255,255,255,0.2);border:0;color:#fff;font-size:0.68rem;padding:0.15rem 0.45rem;border-radius:6px;cursor:pointer;">Modifier</button>
+                        </div>
+                    </div>`;
+                }
+                return `<div class="sf-msg sf-msg-ai">${formatMathAndMarkdown(msg.text)}</div>`;
+            }).join('');
+            box.scrollTop = box.scrollHeight;
+            window.rerenderMathMessages();
+            renderChatHistoryList();
+        }
+
+        function editUserQuestion(msgIndex) {
+            const session = getActiveChatSession();
+            const msg = session.messages[msgIndex];
+            if (!msg || msg.role !== 'user') return;
+            editingMessageIndex = msgIndex;
+            const input = document.getElementById('ai-prompt-input');
+            input.value = msg.text;
+            input.focus();
+            document.getElementById('ai-edit-indicator').textContent = 'Modification de la question sélectionnée...';
+        }
+
+        function startNewChatSession() {
+            const id = 'chat-' + Date.now();
+            state.chatSessions.unshift({
+                id,
+                title: 'Nouvelle session',
+                messages: [{ role: 'ai', text: 'Nouvelle conversation prête ! Quelle matière révisons-nous ?' }]
+            });
+            state.activeChatId = id;
+            editingMessageIndex = null;
+            document.getElementById('ai-edit-indicator').textContent = '';
+            saveState();
+            renderChatMessages();
+        }
+
+        function toggleChatHistoryDrawer() {
+            document.getElementById('ai-history-panel').classList.toggle('hidden');
+        }
+
+        function renderChatHistoryList() {
+            const list = document.getElementById('ai-sessions-list');
+            if (!list) return;
+            list.innerHTML = state.chatSessions.map(s => `
+                <button class="sf-btn sf-btn-sm ${s.id === state.activeChatId ? 'sf-btn-primary' : 'sf-btn-secondary'}" style="justify-content:flex-start;text-align:left;" onclick="selectChatSession('${s.id}')">
+                    ${escapeHtml(s.title)} (${s.messages.length})
+                </button>
+            `).join('');
+        }
+
+        function selectChatSession(id) {
+            state.activeChatId = id;
+            editingMessageIndex = null;
+            document.getElementById('ai-edit-indicator').textContent = '';
+            saveState();
+            renderChatMessages();
+        }
+
+        function generateLocalTutorReply(prompt) {
+            const q = prompt.toLowerCase();
+            // Détection équation du second degré ax^2 + bx + c = 0
+            const quadMatch = q.replace(/\s+/g, '').match(/([+-]?\d*)x\^?2([+-]\d+)x([+-]\d+)=0/);
+            if (quadMatch) {
+                const a = quadMatch[1] === '' || quadMatch[1] === '+' ? 1 : (quadMatch[1] === '-' ? -1 : Number(quadMatch[1]));
+                const b = Number(quadMatch[2]);
+                const c = Number(quadMatch[3]);
+                const delta = b * b - 4 * a * c;
+                let res = `**Résolution de ${a}x² ${b >= 0 ? '+' : ''}${b}x ${c >= 0 ? '+' : ''}${c} = 0 :**\n`;
+                res += `1. **Calcul du discriminant :** $\\Delta = b^2 - 4ac = (${b})^2 - 4(${a})(${c}) = ${delta}$\n`;
+                if (delta > 0) {
+                    const x1 = ((-b - Math.sqrt(delta)) / (2 * a)).toFixed(3).replace(/\.?0+$/, '');
+                    const x2 = ((-b + Math.sqrt(delta)) / (2 * a)).toFixed(3).replace(/\.?0+$/, '');
+                    res += `2. Comme $\\Delta > 0$, il y a **deux solutions réelles** :\n• $x_1 = \\frac{-b - \\sqrt{\\Delta}}{2a} = ${x1}$\n• $x_2 = \\frac{-b + \\sqrt{\\Delta}}{2a} = ${x2}$`;
+                } else if (delta === 0) {
+                    const x0 = (-b / (2 * a)).toFixed(3).replace(/\.?0+$/, '');
+                    res += `2. Comme $\\Delta = 0$, il y a **une solution double** : $x_0 = \\frac{-b}{2a} = ${x0}$`;
+                } else {
+                    res += `2. Comme $\\Delta < 0$, il n'y a **aucune solution réelle**.`;
+                }
+                return res;
+            }
+            if (q.includes('dérivée') || q.includes('derivee')) {
+                return `**Rappel sur les dérivées usuelles :**\n• $(x^n)' = n x^{n-1}$\n• $(\\ln(x))' = \\frac{1}{x}$ sur $]0 ; +\\infty[$\n• $(e^x)' = e^x$\n• **Produit :** $(u \\cdot v)' = u'v + uv'$\n• **Quotient :** $\\left(\\frac{u}{v}\\right)' = \\frac{u'v - uv'}{v^2}$`;
+            }
+            if (q.includes('dissertation') || q.includes('plan')) {
+                return `**Méthode de la dissertation en 3 étapes :**\n1. **Introduction :** Accroche + définition des termes du sujet + **problématique** + annonce du plan.\n2. **Développement (Thèse / Antithèse / Synthèse) :** Chaque partie contient 2 à 3 arguments appuyés par des exemples précis.\n3. **Conclusion :** Bilan clair répondant à la problématique + ouverture.`;
+            }
+            return `**Analyse de ta question :** « ${prompt} »\n• **Étape 1 :** Identifie les données connues et la formule ou notion du cours associée.\n• **Étape 2 :** Pose l'expression littérale avant de remplacer par les valeurs numériques (ex: $v = \\frac{d}{t}$ ou $\\Delta = b^2 - 4ac$).\n• **Astuce :** Tu peux cliquer sur **Modifier** sous ta question pour préciser une équation exacte.`;
+        }
+
+        async function handleAiSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('ai-prompt-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const session = getActiveChatSession();
+            if (editingMessageIndex !== null) {
+                session.messages = session.messages.slice(0, editingMessageIndex);
+                editingMessageIndex = null;
+                document.getElementById('ai-edit-indicator').textContent = '';
+            }
+            if (session.messages.length <= 1) {
+                session.title = text.slice(0, 28) + (text.length > 28 ? '...' : '');
+            }
+
+            session.messages.push({ role: 'user', text });
+            input.value = '';
+            renderChatMessages();
+
+            const cancelBtn = document.getElementById('ai-cancel-btn');
+            const sendBtn = document.getElementById('ai-send-btn');
+            cancelBtn.classList.remove('hidden');
+            sendBtn.disabled = true;
+
+            aiAbortController = new AbortController();
+            const signal = aiAbortController.signal;
+
+            try {
+                await new Promise((resolve, reject) => {
+                    const timer = setTimeout(resolve, 550);
+                    signal.addEventListener('abort', () => {
+                        clearTimeout(timer);
+                        reject(new DOMException('Aborted', 'AbortError'));
+                    });
+                });
+
+                const reply = generateLocalTutorReply(text);
+                session.messages.push({ role: 'ai', text: reply });
+                saveState();
+                renderChatMessages();
+            } catch (err) {
+                if (err.name === 'AbortError') {
+                    session.messages.push({ role: 'ai', text: '*Envoi annulé par l’utilisateur.*' });
+                    renderChatMessages();
+                }
+            } finally {
+                cancelBtn.classList.add('hidden');
+                sendBtn.disabled = false;
+                aiAbortController = null;
+            }
+        }
+
+        function cancelAiGeneration() {
+            if (aiAbortController) {
+                aiAbortController.abort();
+            }
+        }
+
+        /* ======================================================================
+           12. RAPPELS SONORES (WEB AUDIO API) & NOTIFICATIONS CAPACITOR APK
+           ====================================================================== */
+        function testAlarmSound() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+                [523.25, 659.25, 783.99].forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.value = freq;
+                    gain.gain.setValueAtTime(0.14, ctx.currentTime + idx * 0.14);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.35);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + idx * 0.14);
+                    osc.stop(ctx.currentTime + idx * 0.14 + 0.36);
+                });
+            } catch (_) {}
+        }
+
+        async function requestNotifPermissions() {
+            const capNotif = window.Capacitor?.Plugins?.LocalNotifications;
+            if (capNotif?.requestPermissions) {
+                const res = await capNotif.requestPermissions();
+                showBottomNetworkPopup(`Permission APK : ${res.display || 'demandée'}`, true);
+                return;
+            }
+            if ('Notification' in window) {
+                const p = await Notification.requestPermission();
+                showBottomNetworkPopup(`Notifications navigateur : ${p}`, p === 'granted');
+            }
+        }
+
+        async function scheduleCapacitorReminders() {
+            const capNotif = window.Capacitor?.Plugins?.LocalNotifications;
+            if (!capNotif?.schedule) return;
+            const notifications = state.revisions
+                .filter(r => !r.completed)
+                .map((rev, i) => {
+                    const at = new Date(`${rev.date}T${rev.time}:00`);
+                    at.setMinutes(at.getMinutes() - (rev.offset || 0));
+                    if (isNaN(at.getTime()) || at <= new Date()) return null;
+                    const sub = getSubjectById(rev.subjectId);
+                    return {
+                        id: 2000 + i,
+                        title: `Révision : ${sub.name}`,
+                        body: rev.topic,
+                        schedule: { at, allowWhileIdle: true }
+                    };
+                })
+                .filter(Boolean);
+            if (notifications.length) {
+                try { await capNotif.schedule({ notifications }); } catch (_) {}
+            }
+        }
+
+        function copyApkSnippet() {
+            const text = document.getElementById('apk-code-block').textContent;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showBottomNetworkPopup('Configuration Capacitor copiée', true);
+        }
+
+        function dismissAlarmBanner() {
+            document.getElementById('sf-alarm-banner').classList.add('hidden');
+        }
+
+        function checkDueReminders() {
+            const now = new Date();
+            const todayIso = toISODate(now);
+            let nextLabel = 'Aucun';
+
+            state.revisions
+                .filter(r => !r.completed && r.date === todayIso)
+                .sort((a, b) => a.time.localeCompare(b.time))
+                .forEach(rev => {
+                    const target = new Date(`${rev.date}T${rev.time}:00`);
+                    target.setMinutes(target.getMinutes() - (rev.offset || 0));
+                    const hh = String(target.getHours()).padStart(2, '0');
+                    const mm = String(target.getMinutes()).padStart(2, '0');
+                    const triggerStr = `${hh}:${mm}`;
+                    const sub = getSubjectById(rev.subjectId);
+
+                    if (target >= now && nextLabel === 'Aucun') {
+                        nextLabel = `${sub.name} • ${triggerStr}`;
+                    }
+
+                    const nowStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+                    const fireKey = `${rev.id}-${todayIso}-${triggerStr}`;
+                    if (nowStr === triggerStr && !firedReminders.has(fireKey)) {
+                        firedReminders.add(fireKey);
+                        testAlarmSound();
+                        document.getElementById('sf-alarm-title').textContent = `${sub.name} — ${rev.topic}`;
+                        document.getElementById('sf-alarm-banner').classList.remove('hidden');
+                        if ('Notification' in window && Notification.permission === 'granted') {
+                            new Notification(`StudyFlow — ${sub.name}`, { body: rev.topic });
+                        }
+                    }
+                });
+
+            document.getElementById('kpi-next-reminder').textContent = nextLabel;
+        }
+
+        function updateKpiHeader() {
+            document.getElementById('kpi-streak').textContent = `${state.streak?.count || 0} jour(s)`;
+            const avg = computeWeightedAverage();
+            document.getElementById('kpi-average').textContent = avg ? `${avg} / 20` : '-- / 20';
+            checkDueReminders();
+        }
+
+        /* ======================================================================
+           13. INITIALISATION GLOBALE
+           ====================================================================== */
+        function renderAll() {
+            renderAvatar();
+            populateSubjectSelects();
+            renderTimetable();
+            renderRevisions();
+            renderExams();
+            renderSubjects();
+            renderStats();
+            updateKpiHeader();
+            updateTranslatorBadge();
+        }
+
+        window.onload = function() {
+            initSplash();
+            state = loadState();
+            applyTheme();
+            setWeekFilter('ALL');
+            renderAll();
+            updatePomodoroDisplay();
+            if (!navigator.onLine) {
+                showBottomNetworkPopup('Pas de connexion internet — Mode hors-ligne actif', false);
+            }
+            setInterval(checkDueReminders, 15000);
+        };
+    </script>
+</body>
+</html>
